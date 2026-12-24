@@ -93,15 +93,27 @@ const MINI = [
       el.className = 'field pitch';
       el.innerHTML = `<div class="goalbox"></div><div class="sprite keeper" style="width:${kid ? 56 : 76}px;top:30%">${avatar(0)}</div><div class="sprite ball" style="width:40px;left:50%;top:86%">${S64('<circle cx="32" cy="32" r="28" fill="#fff"/><path d="M12 38q10 24 38 12" stroke="#b9cbe8" stroke-width="6" fill="none"/>')}</div>`;
       const keeper = el.querySelector('.keeper'), ball = el.querySelector('.ball');
-      let t = 0, k = .5, busy = false;
-      frames(live, dt => { t += dt * (kid ? 1.6 : 2.5); k = .5 + Math.sin(t) * .3; keeper.style.left = k * 100 + '%'; });
+      // Torwart springt unberechenbar: zufällige Ziele, Tempowechsel, Finten – und er hechtet zum Schuss
+      let k = .5, ky = .3, tx = .5, ty = .3, speed = .6, wait = 0, busy = false;
+      frames(live, dt => {
+        wait -= dt;
+        if (wait <= 0) {
+          tx = .16 + Math.random() * .68; ty = .2 + Math.random() * .2;
+          speed = (kid ? .35 : .7) + Math.random() * (kid ? .35 : 1.1);
+          wait = (kid ? .6 : .18) + Math.random() * (kid ? .7 : .55);
+        }
+        const step = v => Math.max(-speed * dt, Math.min(speed * dt, v));
+        k += step(tx - k); ky += step(ty - ky);
+        keeper.style.left = k * 100 + '%'; keeper.style.top = ky * 100 + '%';
+      });
       el.addEventListener('pointerdown', e => {
         if (busy || !live()) return;
         const [x, y] = xy(el, e);
         if (y > .55) return;
         busy = true; ball.style.left = x * 100 + '%'; ball.style.top = y * 100 + '%';
+        if (!kid || Math.random() < .3) { tx = k + Math.max(-.22, Math.min(.22, x - k)); ty = Math.max(.2, Math.min(.4, y)); speed = kid ? .5 : .85; wait = .5; }
         setTimeout(() => {
-          const inGoal = x > .08 && x < .92 && y > .08, saved = Math.abs(x - k) < (kid ? .1 : .15) && Math.abs(y - .3) < .16;
+          const inGoal = x > .08 && x < .92 && y > .08, saved = Math.abs(x - k) < (kid ? .1 : .15) && Math.abs(y - ky) < .14;
           const goal = inGoal && !saved;
           if (live()) { add(goal ? 18 : 0); el.dataset.msg = goal ? 'VOLLTREFFER!' : saved ? 'Gehalten!' : 'Daneben!'; beep(goal ? 1040 : 200, .15); }
           setTimeout(() => { ball.style.left = '50%'; ball.style.top = '86%'; busy = false; el.dataset.msg = ''; }, 350);
