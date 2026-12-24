@@ -111,9 +111,9 @@ const MINI = [
         const [x, y] = xy(el, e);
         if (y > .55) return;
         busy = true; ball.style.left = x * 100 + '%'; ball.style.top = y * 100 + '%';
-        if (!kid || Math.random() < .3) { tx = k + Math.max(-.22, Math.min(.22, x - k)); ty = Math.max(.2, Math.min(.4, y)); speed = kid ? .5 : .85; wait = .5; }
+        if (Math.random() < (kid ? .25 : .5)) { tx = k + Math.max(-.22, Math.min(.22, x - k)); ty = Math.max(.2, Math.min(.4, y)); speed = kid ? .4 : .55; wait = .5; }
         setTimeout(() => {
-          const inGoal = x > .08 && x < .92 && y > .08, saved = Math.abs(x - k) < (kid ? .1 : .15) && Math.abs(y - ky) < .14;
+          const inGoal = x > .08 && x < .92 && y > .08, saved = Math.abs(x - k) < (kid ? .1 : .13) && Math.abs(y - ky) < .13;
           const goal = inGoal && !saved;
           if (live()) { add(goal ? 18 : 0); el.dataset.msg = goal ? 'VOLLTREFFER!' : saved ? 'Gehalten!' : 'Daneben!'; beep(goal ? 1040 : 200, .15); }
           setTimeout(() => { ball.style.left = '50%'; ball.style.top = '86%'; busy = false; el.dataset.msg = ''; }, 350);
