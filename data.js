@@ -35,3 +35,63 @@ const QUIZ_ADULTS = [
 ];
 const WORDS_MIME = ['Schneemann bauen', 'Plätzchen ausstechen', 'Geschenk auspacken', 'Baum schmücken', 'Schlitten fahren', 'Schneeballschlacht', 'Rentier', 'Weihnachtsmann im Kamin', 'Kerze auspusten', 'Schlittschuh laufen', 'Engel', 'Baby in der Krippe', 'Adventskalender öffnen', 'Geschenk einpacken', 'Pinguin', 'Flöte spielen', 'Heißen Kakao trinken', 'Schnee schippen', 'Sternsinger', 'Eiszapfen'];
 const WORDS_TALK = ['Lebkuchen', 'Christkind', 'Mistelzweig', 'Wunschzettel', 'Glühwein', 'Nussknacker', 'Lametta', 'Krippenspiel', 'Bescherung', 'Weihnachtsmarkt', 'Vanillekipferl', 'Räuchermännchen', 'Nikolausstiefel', 'Christbaumständer', 'Wichteln', 'Schneeflocke', 'Zimtstern', 'Kaminfeuer', 'Weihnachtsgans', 'Lichterkette'];
+
+// Experten-Quiz, Reihenfolge wie die Familienfiguren. Immer: [Frage, richtig, falsch, falsch, falsch]
+const EXPERT = [
+  { topic: 'Malern', q: [
+    ['Welche Farbe entsteht aus Blau und Gelb?', 'Grün', 'Rot', 'Lila', 'Braun'],
+    ['Womit streicht man eine große Wand am schnellsten?', 'Farbrolle', 'Zahnbürste', 'Wattestäbchen', 'Löffel'],
+    ['Was klebt man ab, damit keine Farbe auf den Fensterrahmen kommt?', 'Die Kanten mit Kreppband', 'Die Augen', 'Den Pinsel', 'Den Farbeimer'],
+    ['Was legt man auf den Boden, bevor man streicht?', 'Abdeckfolie', 'Die Bettdecke', 'Zeitungen von morgen', 'Sand'],
+    ['Welche Farbe entsteht aus Rot und Weiß?', 'Rosa', 'Orange', 'Grau', 'Türkis'],
+    ['Was klebt man oft an die Wand und streicht darüber?', 'Tapete', 'Teppich', 'Backpapier', 'Alufolie']] },
+  { topic: 'Zähne & Zahnlabor', q: [
+    ['Wie viele Zähne hat ein Kind im Milchgebiss?', '20', '8', '32', '50'],
+    ['Wie oft sollte man mindestens am Tag Zähne putzen?', '2-mal', 'Nie', '1-mal pro Woche', '10-mal'],
+    ['Wie nennt man den Ersatz, der auf einen kaputten Zahn gesetzt wird?', 'Krone', 'Mütze', 'Helm', 'Deckel'],
+    ['Was schließt die Lücke zwischen zwei Zähnen fest?', 'Brücke', 'Tunnel', 'Treppe', 'Zaun'],
+    ['Was ist schlecht für die Zähne?', 'Viel Zucker', 'Wasser', 'Zähne putzen', 'Karotten'],
+    ['Wie heißt ein Loch im Zahn in der Fachsprache?', 'Karies', 'Krater', 'Kurve', 'Kamin']] },
+  { topic: 'Fliegen & Luftwaffe', q: [
+    ['Wer steuert ein Flugzeug?', 'Der Pilot', 'Der Kapellmeister', 'Der Förster', 'Der Schaffner'],
+    ['Wo starten und landen Flugzeuge?', 'Auf der Start- und Landebahn', 'Im Schwimmbad', 'Auf Bahngleisen', 'Im Wald'],
+    ['Wie heißt die Luftstreitkraft der Bundeswehr?', 'Luftwaffe', 'Luftpost', 'Luftschloss', 'Luftbrücke'],
+    ['Was hat ein Hubschrauber oben, um zu fliegen?', 'Rotorblätter', 'Segel', 'Räder', 'Flossen'],
+    ['Womit kann man aus einem Flugzeug sicher abspringen?', 'Fallschirm', 'Regenschirm', 'Luftballon', 'Bettlaken'],
+    ['Wie nennt man den Kontrollturm-Mitarbeiter?', 'Fluglotse', 'Flugkoch', 'Turmwächter', 'Wolkenzähler']] },
+  { topic: 'Rathaus & Büro', q: [
+    ['Wer leitet eine Stadt oder Gemeinde?', 'Bürgermeister oder Bürgermeisterin', 'Schiedsrichter', 'Kapitän', 'Direktor vom Zoo'],
+    ['Wo arbeitet ein Bürgermeister?', 'Im Rathaus', 'Im Leuchtturm', 'Im Kino', 'In der Höhle'],
+    ['Was braucht man, um einen Termin nicht zu vergessen?', 'Einen Kalender', 'Einen Kochlöffel', 'Eine Luftpumpe', 'Ein Lineal'],
+    ['Was sagt man höflich am Telefon zuerst?', 'Guten Tag und den eigenen Namen', 'Tschüss', 'Nichts', 'Falsch verbunden'],
+    ['Was kommt auf einen Brief, damit er verschickt wird?', 'Briefmarke', 'Pflaster', 'Kaugummi', 'Sticker vom Apfel'],
+    ['Was bekommt man im Rathaus oder Bürgerbüro?', 'Einen Ausweis', 'Eine Pizza', 'Einen Haarschnitt', 'Ein Haustier']] },
+  { topic: 'Fußball', q: [
+    ['Wie viele Spieler hat eine Mannschaft auf dem Feld?', '11', '5', '20', '2'],
+    ['Wer darf den Ball im Strafraum mit der Hand halten?', 'Der Torwart', 'Der Stürmer', 'Der Trainer', 'Alle'],
+    ['Welche Karte bedeutet Platzverweis?', 'Rot', 'Blau', 'Grün', 'Weiß'],
+    ['Wie lange dauert ein Profispiel regulär?', '90 Minuten', '10 Minuten', '3 Stunden', '45 Sekunden'],
+    ['Wie heißt der Schuss aus elf Metern?', 'Elfmeter', 'Eckball', 'Einwurf', 'Abseits'],
+    ['Womit pfeift der Schiedsrichter?', 'Mit einer Pfeife', 'Mit einer Trompete', 'Mit einer Glocke', 'Mit einer Flöte']] },
+  { topic: 'Gefühle & Psychologie', q: [
+    ['Was zeigt ein Lächeln meistens?', 'Freude', 'Hunger', 'Müdigkeit', 'Zahnweh'],
+    ['Was hilft oft, wenn jemand traurig ist?', 'Zuhören', 'Auslachen', 'Wegschauen', 'Schimpfen'],
+    ['Welches Organ steuert unsere Gedanken?', 'Das Gehirn', 'Der Magen', 'Die Lunge', 'Das Knie'],
+    ['Was braucht das Gehirn, um Gelerntes gut zu speichern?', 'Schlaf', 'Lärm', 'Dauerfernsehen', 'Kälte'],
+    ['Wie nennt man es, sich in andere hineinzufühlen?', 'Mitgefühl', 'Muskelkater', 'Fernweh', 'Schluckauf'],
+    ['Was beruhigt bei Aufregung?', 'Tief durchatmen', 'Luft anhalten bis man umfällt', 'Schreien', 'Im Kreis rennen']] },
+  { topic: 'Feuerwehr', q: [
+    ['Welche Nummer ruft man bei Feuer in Deutschland?', '112', '110', '123', '999'],
+    ['Womit löscht die Feuerwehr meistens?', 'Wasser', 'Saft', 'Mehl', 'Konfetti'],
+    ['Was warnt zu Hause vor Rauch?', 'Rauchmelder', 'Wecker', 'Türklingel', 'Thermometer'],
+    ['Was darf man niemals auf brennendes Fett gießen?', 'Wasser', 'Luft', 'Einen Topfdeckel aus Metall', 'Eine Löschdecke'],
+    ['Wie heißt die Feuerwehr eines Betriebs?', 'Werkfeuerwehr', 'Spielfeuerwehr', 'Gartenfeuerwehr', 'Postfeuerwehr'],
+    ['Was trägt man als Schutz auf dem Kopf?', 'Helm', 'Zylinder', 'Krone', 'Badekappe']] },
+  { topic: 'Oma & Opas Küche und Garten', q: [
+    ['Auf welchem Baum wachsen Äpfel?', 'Apfelbaum', 'Tannenbaum', 'Palme', 'Eiche'],
+    ['Was braucht man für einen Apfelkuchen?', 'Äpfel', 'Gurken', 'Fischstäbchen', 'Senf'],
+    ['Wann erntet man die meisten Äpfel?', 'Im Herbst', 'Im Januar', 'Im März', 'Nie'],
+    ['Was macht man aus gepressten Äpfeln?', 'Apfelsaft', 'Apfelstein', 'Apfelseife', 'Apfelholz'],
+    ['Womit rollt man Plätzchenteig aus?', 'Nudelholz', 'Hammer', 'Besen', 'Schneeschaufel'],
+    ['Was braucht eine Pflanze zum Wachsen?', 'Wasser und Licht', 'Limonade', 'Dunkelheit allein', 'Musik allein']] }
+];

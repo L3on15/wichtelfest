@@ -99,7 +99,7 @@ body{background:#080f24}
 #lights circle{animation:glow 1.6s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px currentColor)}
 @keyframes glow{from{opacity:.45}to{opacity:1}}
 #app{padding-top:max(40px,calc(env(safe-area-inset-top) + 34px))}
-body.docked #app{padding-bottom:120px}
+body.docked #app{padding-bottom:96px}
 .title{text-align:center}
 .title p{font:700 .78rem Nunito,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#d9c9a0}
 .title h1{font-size:clamp(3rem,15vw,4.2rem);margin:2px 0}
@@ -121,12 +121,15 @@ button.gold,button.red,button.green{letter-spacing:.02em;border:1px solid #fffff
 .spot.land{animation:land .5s cubic-bezier(.2,1.8,.4,1)}
 @keyframes land{from{scale:.6}}
 .power-info{gap:4px}
-#dock{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));z-index:8;display:flex;justify-content:center;padding:0 12px}
-.power{display:flex;align-items:center;gap:12px;width:100%;max-width:496px;text-align:left;padding:10px 14px;background:linear-gradient(180deg,#8d5ad0,#4d2a86);border:2px solid #f0c46b;box-shadow:0 0 24px #a875ff77,0 4px 0 #2a1550}
-.power .av{width:48px;height:48px;flex:none}
-.power b{display:block;font:700 1.05rem Fraunces,serif;color:#ffe9b0}
-.power small{display:block;font-size:.74rem;font-weight:600;line-height:1.25}
-.power:disabled{background:#2a3354;box-shadow:none;border-color:#ffffff30}
+#dock{position:fixed;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:8;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.power{position:relative;width:60px;height:60px;padding:3px;border-radius:50%;background:linear-gradient(180deg,#8d5ad0,#4d2a86);border:2px solid #f0c46b;box-shadow:0 0 18px #a875ff99}
+.power .av{width:100%;height:100%}
+.power i{position:absolute;top:-6px;right:-4px;font-style:normal;color:#ffe09a;text-shadow:0 1px 3px #000;font-size:1.2rem}
+.ask{display:flex;flex-direction:column;gap:6px;width:min(240px,70vw);padding:12px;border-radius:16px;background:#1b2752;border:1px solid #f0c46b;box-shadow:0 10px 30px #000a}
+.ask[hidden]{display:none}
+.ask b{font:700 1.05rem Fraunces,serif;color:#ffe9b0}
+.ask small{font-size:.8rem;line-height:1.3}
+.ask button{padding:10px}
 #fx{position:fixed;inset:0;z-index:7;pointer-events:none;overflow:hidden}
 .fx-splat i{position:absolute;width:38vw;max-width:170px;aspect-ratio:1;border-radius:46% 54% 60% 40%/50% 40% 60% 50%;opacity:.93;animation:pop .2s both,fade 3s forwards}
 @keyframes fade{70%{opacity:.93}to{opacity:0}}
@@ -161,3 +164,15 @@ button.gold,button.red,button.green{letter-spacing:.02em;border:1px solid #fffff
 .flame:active{transform:translate(-50%,-50%) scale(.8);box-shadow:none}
 .bar.thick{height:18px}
 .bar.thick i{transition:width .1s}
+.block{position:absolute;border-radius:8px;border:2px solid #0004;transition:bottom .15s;background-image:linear-gradient(90deg,transparent 44%,#f0c46b 44% 56%,transparent 56%)}
+.block{box-shadow:inset 0 3px 0 #fff4}
+.tower{background:linear-gradient(#0a1b46,#2a4b86)}
+.answers button.right{outline:4px solid #7fffb0;opacity:1}
+.answers button.wrong{opacity:.3}
+p.center{display:block}
+.lives{color:#ff6b78;font-size:1.3rem;letter-spacing:.1em}
+.ice{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:min(100%,calc(52vh * 4 / var(--rows)));width:100%;margin:0 auto}
+.ice button{aspect-ratio:1;padding:0;border-radius:12px;background:linear-gradient(135deg,#dff4ff,#8cc4e6);box-shadow:0 4px 0 #3f6f92}
+.ice button.show,.ice button.ok{background:linear-gradient(135deg,#ffe59a,#d9a441)}
+.ice button.bad{background:#10244a}
+.field{min-height:250px;height:44vh}

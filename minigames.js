@@ -1,4 +1,4 @@
-// Acht Familien-Minispiele. Jedes bekommt: el (Spielfeld), add(punkte), live() (läuft noch?), kid
+// Acht Minispiele. Jedes bekommt: el (Spielfeld), add(punkte), live() (läuft noch?), kid
 // und gibt nichts zurück; Schleifen enden von selbst, sobald live() false ist.
 const rand = n => Math.random() * n | 0;
 const node = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
@@ -30,15 +30,13 @@ function catcher({ el, add, live, kid }, { basket, good, bad, sky }) {
 }
 
 const S64 = body => svg('0 0 64 64', body);
-const APPLE = S64('<path d="M32 18c-10-9-26-2-22 15c3 16 14 27 22 20c8 7 19-4 22-20c4-17-12-24-22-15z" fill="#d8323c"/><path d="M32 18V6" stroke="#6b3d1e" stroke-width="5"/><path d="M34 10q12-10 18 0q-10 8-18 0z" fill="#4fae4a"/>');
-const ROTTEN = S64('<path d="M32 18c-10-9-26-2-22 15c3 16 14 27 22 20c8 7 19-4 22-20c4-17-12-24-22-15z" fill="#7d6a2e"/><circle cx="24" cy="34" r="6" fill="#4a3a18"/><path d="M38 40q8-8 12 0" stroke="#b6d35a" stroke-width="5" fill="none"/>');
-const BASKET = S64('<path d="M6 26h52l-8 30H14z" fill="#b7793f"/><path d="M6 26h52M11 38h42M13 48h38" stroke="#7a4a20" stroke-width="4"/><path d="M14 26q18-28 36 0" stroke="#7a4a20" stroke-width="5" fill="none"/>');
 const STAR = S64('<path d="M32 4l8 18 20 2-15 13 5 20-18-11-18 11 5-20L4 24l20-2z" fill="#ffd966" stroke="#c9963c" stroke-width="3"/>');
 const STORM = S64('<g fill="#6d7894"><circle cx="22" cy="28" r="13"/><circle cx="40" cy="24" r="16"/><rect x="10" y="28" width="46" height="14" rx="7"/></g><path d="M32 40l-8 14h8l-3 10 14-16h-8l4-8z" fill="#ffd966"/>');
+const SLED = S64('<path d="M8 22h8l6 14h26V24h8v14q0 8-8 8H20q-6 0-8-8z" fill="#c2303d"/><path d="M10 54h40q10 0 10-10" stroke="#f0c46b" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M22 46v8M44 46v8" stroke="#f0c46b" stroke-width="4"/><rect x="26" y="22" width="18" height="14" rx="2" fill="#2b9a6c"/><path d="M35 22v14" stroke="#f0c46b" stroke-width="4"/>');
 const JET = S64('<path d="M32 2l6 20 24 16v6l-24-6-2 16 8 6v4l-12-3-12 3v-4l8-6-2-16-24 6v-6l24-16z" fill="#dfe6f4" stroke="#4a5876" stroke-width="2"/><circle cx="32" cy="18" r="4" fill="#5fb4ff"/>');
 
 const MINI = [
-  { title: 'Farbenrausch', who: 0, how: 'Wisch mit dem Finger und male die Figur aus. Nicht über den Rand!',
+  { title: 'Wichtel-Malstube', who: 0, how: 'Wisch mit dem Finger und male das Motiv aus. Nicht über den Rand!',
     play({ el, add, live, kid }) {
       const SHAPES = [
         ['...##...', '..####..', '.######.', '..####..', '.######.', '########', '...##...', '...##...'],
@@ -60,23 +58,23 @@ const MINI = [
         else { c.classList.add('no'); add(kid ? -1 : -3); }
       });
     } },
-  { title: 'Auftragschaos im Zahnlabor', who: 1, how: 'Lies den Auftragszettel und tippe das passende Kästchen an.',
+  { title: 'Wunschzettel-Express', who: 1, how: 'Lies den Wunschzettel und tippe das passende Geschenk an.',
     play({ el, add, live, kid }) {
-      const WHAT = ['Krone', 'Brücke', 'Inlay', 'Schiene', 'Prothese'], SHADE = kid ? ['Rot', 'Blau', 'Grün', 'Gelb'] : ['A1', 'A2', 'A3', 'B1', 'B2'];
+      const WHAT = ['Teddy', 'Puzzle', 'Roller', 'Buch', 'Ball'], SHADE = kid ? ['Rot', 'Blau', 'Grün', 'Gelb'] : ['Rot', 'Rosa', 'Blau', 'Türkis', 'Grün'];
       el.className = 'stack';
       const next = () => {
         const all = shuffle(WHAT.flatMap(w => SHADE.map(s => `${w} · ${s}`))).slice(0, 4), want = all[rand(4)];
-        el.innerHTML = `<div class="slip"><small>Auftrag</small><b>${want}</b></div><div class="grid">${all.map(o => `<button class="box3">${o}</button>`).join('')}</div>`;
+        el.innerHTML = `<div class="slip"><small>Wunschzettel</small><b>${want}</b></div><div class="grid">${all.map(o => `<button class="box3">${o}</button>`).join('')}</div>`;
         el.querySelectorAll('button').forEach(b => b.onclick = () => { if (!live()) return; const ok = b.textContent === want; add(ok ? 14 : -10); beep(ok ? 880 : 180, .08); next(); });
       };
       next();
     } },
-  { title: 'Schneesturm-Flug', who: 2, how: 'Steuere den Flieger mit dem Finger: Sterne sammeln, Gewitterwolken meiden!',
-    play: api => catcher(api, { basket: JET, good: STAR, bad: STORM, sky: 'linear-gradient(#0a1b46,#3b6fb8)' }) },
-  { title: 'Vorzimmer-Chaos', who: 3, how: 'Beim Bürgermeister klingelt’s! Merk dir die Reihenfolge und tippe sie nach.',
+  { title: 'Sternenritt', who: 2, how: 'Lenke den Schlitten mit dem Finger: Sterne sammeln, Gewitterwolken meiden!',
+    play: api => catcher(api, { basket: SLED, good: STAR, bad: STORM, sky: 'linear-gradient(#0a1b46,#3b6fb8)' }) },
+  { title: 'Glockenspiel', who: 3, how: 'Hör zu, merk dir die Reihenfolge der Glocken und spiele sie nach.',
     play({ el, add, live, kid }) {
       el.className = 'stack';
-      el.innerHTML = `<p class="sub" id="msg"></p><div class="grid phones">${['Büro', 'Presse', 'Bauamt', 'Verein'].map((n, i) => `<button data-p="${i}">${n}</button>`).join('')}</div>`;
+      el.innerHTML = `<p class="sub" id="msg"></p><div class="grid phones">${['Bim', 'Bam', 'Bum', 'Kling'].map((n, i) => `<button data-p="${i}">${n}</button>`).join('')}</div>`;
       const btn = [...el.querySelectorAll('button')], msg = el.querySelector('#msg');
       let seq = [rand(4)], pos = 0, listen = false;
       if (!kid) seq.push(rand(4));
@@ -85,15 +83,15 @@ const MINI = [
       btn.forEach((b, i) => b.onclick = () => {
         if (!listen || !live()) return;
         flash(i);
-        if (seq[pos] !== i) { listen = false; msg.textContent = 'Falsch verbunden!'; return setTimeout(() => live() && show(), 500); }
+        if (seq[pos] !== i) { listen = false; msg.textContent = 'Schiefer Ton!'; return setTimeout(() => live() && show(), 500); }
         if (++pos === seq.length) { add(12 + seq.length * 6); seq.push(rand(4)); listen = false; setTimeout(() => live() && show(), 350); }
       });
       show();
     } },
-  { title: 'Weihnachts-Elfmeter', who: 4, how: 'Tippe ins Tor, um zu schießen. Aber nicht auf den Schneemann im Tor!',
+  { title: 'Schneeball-Schuss', who: 4, how: 'Tippe ins Tor, um zu werfen. Aber nicht auf den Schneemann!',
     play({ el, add, live, kid }) {
       el.className = 'field pitch';
-      el.innerHTML = `<div class="goalbox"></div><div class="sprite keeper" style="width:${kid ? 56 : 76}px;top:30%">${avatar(0)}</div><div class="sprite ball" style="width:40px;left:50%;top:86%">${S64('<circle cx="32" cy="32" r="30" fill="#fff" stroke="#222" stroke-width="3"/><path d="M32 18l14 10-6 16H24l-6-16z" fill="#222"/>')}</div>`;
+      el.innerHTML = `<div class="goalbox"></div><div class="sprite keeper" style="width:${kid ? 56 : 76}px;top:30%">${avatar(0)}</div><div class="sprite ball" style="width:40px;left:50%;top:86%">${S64('<circle cx="32" cy="32" r="28" fill="#fff"/><path d="M12 38q10 24 38 12" stroke="#b9cbe8" stroke-width="6" fill="none"/>')}</div>`;
       const keeper = el.querySelector('.keeper'), ball = el.querySelector('.ball');
       let t = 0, k = .5, busy = false;
       frames(live, dt => { t += dt * (kid ? 1.6 : 2.5); k = .5 + Math.sin(t) * .3; keeper.style.left = k * 100 + '%'; });
@@ -105,12 +103,12 @@ const MINI = [
         setTimeout(() => {
           const inGoal = x > .08 && x < .92 && y > .08, saved = Math.abs(x - k) < (kid ? .1 : .15) && Math.abs(y - .3) < .16;
           const goal = inGoal && !saved;
-          if (live()) { add(goal ? 18 : 0); el.dataset.msg = goal ? 'TOOOR!' : saved ? 'Gehalten!' : 'Daneben!'; beep(goal ? 1040 : 200, .15); }
+          if (live()) { add(goal ? 18 : 0); el.dataset.msg = goal ? 'VOLLTREFFER!' : saved ? 'Gehalten!' : 'Daneben!'; beep(goal ? 1040 : 200, .15); }
           setTimeout(() => { ball.style.left = '50%'; ball.style.top = '86%'; busy = false; el.dataset.msg = ''; }, 350);
         }, 260);
       });
     } },
-  { title: 'Farbe oder Wort?', who: 5, how: 'Psycho-Test: Tippe die Farbe, in der das Wort geschrieben ist – nicht, was da steht!',
+  { title: 'Farbenwirrwarr', who: 5, how: 'Tippe die Farbe, in der das Wort geschrieben ist – nicht, was da steht!',
     play({ el, add, live, kid }) {
       const C = [['ROT', '#ff5a67'], ['BLAU', '#5aa8ff'], ['GRÜN', '#4fe08f'], ['GELB', '#ffd84a']];
       el.className = 'stack';
@@ -121,11 +119,11 @@ const MINI = [
       };
       next();
     } },
-  { title: 'Christbaum-Einsatz', who: 6, how: 'Der Baum brennt! Tippe die Flammen aus. Tank leer? Am Hydranten auffüllen!',
+  { title: 'Funkenalarm', who: 6, how: 'Lösche die Funken am Baum mit Schneebällen. Keine mehr da? Nachformen!',
     play({ el, add, live, kid }) {
       el.className = 'stack';
       el.innerHTML = `<div class="field fire">${svg('0 0 100 130', '<path d="M50 4L74 40H62L84 74H70L94 112H6L30 74H16L38 40H26Z" fill="url(#pine)"/><rect x="43" y="112" width="14" height="16" fill="#6b4226"/>', 'tree')}</div>
-        <div class="bar thick"><i id="tank" style="background:linear-gradient(90deg,#2f8fd8,#8fdcff)"></i></div><button class="red" id="fill">Am Hydranten auffüllen</button>`;
+        <div class="bar thick"><i id="tank" style="background:linear-gradient(90deg,#2f8fd8,#8fdcff)"></i></div><button class="red" id="fill">Schneebälle nachformen</button>`;
       const f = el.querySelector('.fire'), tank = el.querySelector('#tank'), max = kid ? 14 : 9;
       let water = max;
       const set = () => tank.style.width = water / max * 100 + '%';
@@ -138,19 +136,48 @@ const MINI = [
         f.append(n);
       });
     } },
-  { title: 'Apfelernte', who: 7, how: 'Fang die roten Äpfel mit dem Korb – die faulen lässt du fallen!',
-    play: api => catcher(api, { basket: BASKET, good: APPLE, bad: ROTTEN, sky: 'linear-gradient(#123a46,#2f6b45)' }) }
+  { title: 'Geschenketurm', who: 7, how: 'Tippe im richtigen Moment, um das Geschenk fallen zu lassen. Stapel so gerade wie möglich!',
+    play({ el, add, live, kid }) {
+      el.className = 'field tower';
+      const w = kid ? 34 : 28, H = 12, COL = ['#c2303d', '#2b9a6c', '#3f68b8', '#8c55b0', '#c9963c'];
+      let stack = [{ x: 50 }], t = 0, x = 50, n = 0;
+      const box = (cx, bottom) => { const b = node(`<div class="block" style="width:${w}%;height:${H}%;background-color:${COL[n++ % 5]}"></div>`); b.style.left = cx - w / 2 + '%'; b.style.bottom = bottom + '%'; el.append(b); return b; };
+      box(50, 0);
+      let cur = box(50, 82);
+      frames(live, dt => { t += dt * (kid ? 1.7 : 2.6); x = 50 + Math.sin(t) * (50 - w / 2); cur.style.left = x - w / 2 + '%'; });
+      el.addEventListener('pointerdown', () => {
+        if (!live()) return;
+        const off = Math.abs(x - stack[stack.length - 1].x), hit = off < w * (kid ? .75 : .6);
+        if (hit) {
+          add(off < w * .12 ? 18 : 10); beep(off < w * .12 ? 1040 : 700, .1);
+          cur.style.bottom = stack.length * H + '%'; stack.push({ x });
+          if (stack.length > 5) { stack.shift(); el.querySelector('.block').remove(); [...el.querySelectorAll('.block')].forEach((b, k) => b.style.bottom = k * H + '%'); }
+        } else { add(-6); beep(180, .15); cur.remove(); }
+        cur = box(x, 82);
+      });
+    } }
 ];
 
 // Superkräfte, Reihenfolge wie FAMILIE; der letzte Eintrag gilt für Gäste
 const POWERS = [
   { name: 'Farbklecks', text: 'Kleckst allen anderen die Sicht voll.', fx: 'splat' },
-  { name: 'Goldkrone', text: 'Deine Punkte zählen in dieser Runde 1,5-fach.', mul: 1.5 },
-  { name: 'Überflug', text: 'Ein Jet rauscht durch: +40 Punkte für dich.', add: 40, fx: 'jet' },
+  { name: 'Goldkrone', text: 'Du bekommst in dieser Runde mindestens 3 Punkte.', min: 3 },
+  { name: 'Überflug', text: 'Ein Jet rauscht durch: +1 Punkt für dich.', add: 1, fx: 'jet' },
   { name: 'Bitte warten', text: 'Alle anderen hängen 3 Sekunden in der Warteschleife.', fx: 'freeze' },
   { name: 'Doppelpass', text: 'Deine Punkte zählen in dieser Runde doppelt.', mul: 2 },
-  { name: 'Gedankentrick', text: 'Stibitzt der führenden Person 30 Punkte.', steal: 30 },
-  { name: 'Wasser marsch', text: 'Löscht alle Störungen bei dir und gibt +25 Punkte.', add: 25, clear: true },
-  { name: 'Apfelkuchen', text: '+40 für euch und +40 für die letzte Person in der Rangliste.', add: 40, share: true },
-  { name: 'Sternschnuppe', text: '+25 Punkte für dich.', add: 25 }
+  { name: 'Gedankentrick', text: 'Stibitzt der führenden Person 1 Punkt.', steal: 1 },
+  { name: 'Wasser marsch', text: 'Löscht alle Störungen bei dir und gibt +1 Punkt.', add: 1, clear: true },
+  { name: 'Apfelkuchen', text: '+1 für euch und +1 für die letzte Person in der Rangliste.', add: 1, share: true },
+  { name: 'Sternschnuppe', text: '+1 Punkt für dich.', add: 1 }
+];
+
+const SYMBOL = [
+  '<path d="M12 52l8-18 28-28 10 10-28 28z" fill="#f2b233"/><path d="M12 52l8-18 10 10z" fill="#e0465a"/>',
+  '<rect x="14" y="8" width="36" height="48" rx="4" fill="#f6f1e3"/><path d="M22 22h20M22 32h20M22 42h12" stroke="#8a7a55" stroke-width="4"/>',
+  '<path d="M32 6l7 17 19 2-14 12 4 19-16-10-16 10 4-19L6 25l19-2z" fill="#ffd966"/>',
+  '<path d="M32 8c-14 0-16 16-16 28l-6 8h44l-6-8c0-12-2-28-16-28z" fill="#f0c46b"/><circle cx="32" cy="50" r="6" fill="#c9963c"/>',
+  '<circle cx="32" cy="32" r="22" fill="#fff"/><path d="M16 38q10 18 30 8" stroke="#b9cbe8" stroke-width="5" fill="none"/>',
+  '<circle cx="24" cy="26" r="15" fill="#ff5a67"/><circle cx="40" cy="26" r="15" fill="#5aa8ff" opacity=".85"/><circle cx="32" cy="40" r="15" fill="#4fe08f" opacity=".85"/>',
+  '<path d="M32 4c4 16 20 20 18 38c-2 12-11 18-18 18s-18-6-18-18c0-11 7-15 9-22c4 6 6 7 8 5c-2-8-1-13 1-21z" fill="#ff7a2a"/>',
+  '<g fill="#c2303d"><rect x="14" y="42" width="36" height="16" rx="3"/><rect x="20" y="25" width="28" height="15" rx="3" fill="#2b9a6c"/><rect x="18" y="9" width="24" height="14" rx="3" fill="#3f68b8"/></g>'
 ];
