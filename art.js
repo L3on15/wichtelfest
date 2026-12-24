@@ -14,11 +14,12 @@ const long = c => `<path d="M26 76Q18 22 50 20T74 76Q64 74 62 60L38 60Q36 74 26 
 const fringe = c => `<path d="M29 40Q34 24 52 25T71 40Q58 33 50 36T29 40Z" fill="${c}"/>`;
 
 const FAMILY_ART = [
-  // Lexi: Farbe und Pinsel
+  // Lex: Farbe und Pinsel
   frame('#2b5fa8', shoulders('#e9ecf2') + '<circle cx="30" cy="86" r="4" fill="#e0465a"/><circle cx="66" cy="92" r="5" fill="#2bb57a"/><circle cx="42" cy="95" r="3" fill="#f2b233"/>' + face(50, 48, 21) + short('#6b4226') +
     '<path d="M25 30Q30 8 56 12T76 30Q50 20 25 30Z" fill="#c2303d"/><circle cx="52" cy="11" r="3" fill="#8e1f2c"/><g transform="rotate(35 80 62)"><rect x="77" y="46" width="6" height="34" rx="3" fill="#b7793f"/><path d="M75 46q5-18 10 0z" fill="#f2b233"/></g>'),
   // Dani: weißer Kittel, Brille, Zahn
-  frame('#b98a3a', shoulders('#f7f9fc') + '<path d="M42 72l8 14 8-14z" fill="#3b7f8f"/>' + face(50, 47, 21) + short('#3a2418') + fringe('#3a2418') +
+  frame('#b98a3a', long('#3a2418') + shoulders('#f7f9fc') + '<path d="M42 72l8 14 8-14z" fill="#3b7f8f"/>' + face(50, 47, 21) + fringe('#3a2418') +
+    '<g fill="#f0c46b"><circle cx="28" cy="58" r="2.5"/><circle cx="72" cy="58" r="2.5"/></g>' +
     '<g fill="none" stroke="#3a3f55" stroke-width="2"><circle cx="42" cy="47" r="7"/><circle cx="58" cy="47" r="7"/><path d="M49 47h2"/></g><path d="M68 70q9-7 17 0q3 8-3 19q-3 4-4-5q-1-5-3 0q-1 9-4 5q-6-11-3-19z" fill="#fff" stroke="#c9d3e6" stroke-width="1.5"/>'),
   // Michel: Fliegermütze und Schwingen
   frame('#1d6b52', shoulders('#3c4a5e') + '<path d="M36 82q8-6 14 0q6-6 14 0q-8 6-14 2q-6 4-14-2z" fill="#f0c46b"/>' + face(50, 49, 21) +
@@ -44,7 +45,7 @@ const FAMILY_ART = [
 
 // Reihenfolge = Figurennummer ab FIRST_FAMILY
 const FAMILIE = [
-  { name: 'Lexi Lebkuchen', job: 'Farbenprofi' },
+  { name: 'Lex Lebkuchen', job: 'Farbenprofi' },
   { name: 'Dani Dominostein', job: 'Zahnlabor' },
   { name: 'Michel Marzipan', job: 'Luftwaffe' },
   { name: 'Chaela Christstern', job: 'Rathaus' },
