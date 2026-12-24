@@ -52,7 +52,7 @@ const FAMILIE = [
   { name: 'Basto Bratapfel', job: 'Fußball' },
   { name: 'Laurina Lametta', job: 'Psychologie' },
   { name: 'Leo Lichterkette', job: 'Werkfeuerwehr' },
-  { name: 'Apfel Oma & Opa', job: 'Obstgarten' }
+  { name: 'Oma & Opa Boskop', job: 'Obstgarten' }
 ];
 
 const GUEST_ART = [
