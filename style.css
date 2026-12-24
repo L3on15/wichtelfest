@@ -176,3 +176,4 @@ p.center{display:block}
 .ice button.show,.ice button.ok{background:linear-gradient(135deg,#ffe59a,#d9a441)}
 .ice button.bad{background:#10244a}
 .field{min-height:250px;height:44vh}
+.card.drink{background:linear-gradient(180deg,#5a2147,#35122e);border-color:#ff9bc4}

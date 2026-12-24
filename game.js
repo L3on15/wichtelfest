@@ -16,6 +16,21 @@ GAMES.finale = { name: 'Der Eispfad', color: '#2f62a8', how: 'Merk dir den Weg �
 const DURATION = { wheel: 6000, quiz: 20000, snatch: 20000, mime: 60000, boss: 20000, expert: 15000, team: 45000, finale: 90000 };
 MINI.forEach(m => DURATION['m' + m.who] = 25000);
 const PARTS = ['Schleife', 'Glöckchen', 'Zahnrad', 'Teddyohr', 'Holzrad', 'Kerze', 'Stern', 'Socke', 'Trommel', 'Puppenhut', 'Schraube', 'Pinsel', 'Murmel', 'Schlüssel', 'Zuckerstange', 'Lokomotive', 'Kreisel', 'Flöte', 'Würfel', 'Knopf', 'Feder', 'Klebstoff', 'Säge', 'Hammer', 'Band', 'Kugel', 'Nussschale', 'Lebkuchen', 'Mütze', 'Schal', 'Laterne', 'Apfel', 'Tanne', 'Schlitten', 'Engel', 'Drachen', 'Ball', 'Buch', 'Kompass', 'Glas', 'Faden', 'Nadel', 'Farbtopf', 'Krone', 'Wagen', 'Brief', 'Paket', 'Mond'];
+// Kinder (und die Figur Basto, Grundschüler) bekommen nie Trink-Anweisungen
+const isKid = p => p.kid || p.av === FIRST_FAMILY + 4;
+function drinkLines(gain) {
+  const adults = online().filter(p => !isKid(p));
+  if (!adults.length) return null;
+  const all = online().map(p => gain[p.id] || 0), max = Math.max(...all), min = Math.min(...all), lines = [];
+  const names = l => l.map(p => p.name).join(' und ');
+  if (max > min) {
+    const best = adults.filter(p => (gain[p.id] || 0) === max), worst = adults.filter(p => (gain[p.id] || 0) === min);
+    if (best.length) lines.push(`${names(best)}: verteile 2 Schlucke an Erwachsene.`);
+    if (worst.length) lines.push(`${names(worst)}: 1 Schluck.`);
+  }
+  lines.push(pull('drink', DRINK_CARDS));
+  return lines;
+}
 const powerOf = p => POWERS[p.av >= FIRST_FAMILY ? p.av - FIRST_FAMILY : POWERS.length - 1];
 
 const $ = s => app.querySelector(s);
@@ -298,7 +313,7 @@ function finish() {
   }
   if (used.length) info += `\nSuperkräfte: ${used.join(', ')}`;
   for (const id in gain) if (P(id)) P(id).score += gain[id];
-  S.phase = 'reveal'; S.d = { gain, info };
+  S.phase = 'reveal'; S.d = { gain, info, drink: S.drink ? drinkLines(gain) : null };
   broadcast();
 }
 
@@ -309,7 +324,8 @@ function view(p) {
     left: d.end ? Math.max(0, d.end - Date.now()) : 0, me: p.id,
     players: S.players.map(({ id, name, av, kid, team, score, online }) => ({ id, name, av, kid, team, score, online }))
   };
-  if (S.phase === 'reveal') { v.gain = d.gain; v.info = d.info; }
+  if (S.phase === 'reveal') { v.gain = d.gain; v.info = d.info; v.drink = isKid(p) ? null : d.drink; }
+  v.drinkMode = !!S.drink;
   if (S.game === 'expert') v.topic = d.topic;
   if (S.phase === 'bet') { v.bet = d.bets[p.id] ?? null; v.n = Object.keys(d.bets).length; }
   if (S.phase === 'play') {
@@ -421,7 +437,7 @@ function render() {
   if (!V) { if (netMsg) app.innerHTML = `<h1>Wichtelfest</h1><div class="card" style="align-items:center">${esc(netMsg)}</div><button class="ghost" id="cancel">Abbrechen</button>`, on('#cancel', () => fail('')); return; }
   // Nur neu aufbauen, wenn sich etwas Sichtbares ändert; sonst gezielt aktualisieren
   const key = [V.phase, V.round, netMsg,
-    V.phase === 'bet' ? `${V.bet}|${V.n}` : V.phase === 'play' ? { quiz: V.mine, expert: `${V.step}|${V.mine}|${V.right}`, mime: V.word, team: `${V.task}|${V.done}`, snatch: '', boss: '' }[V.game] ?? '' : JSON.stringify([V.players, V.teams, V.total])].join('|');
+    V.phase === 'bet' ? `${V.bet}|${V.n}` : V.phase === 'play' ? { quiz: V.mine, expert: `${V.step}|${V.mine}|${V.right}`, mime: V.word, team: `${V.task}|${V.done}`, snatch: '', boss: '' }[V.game] ?? '' : JSON.stringify([V.players, V.teams, V.total, V.drinkMode])].join('|');
   dock();
   if (key === lastKey) return update();
   app.classList.toggle('still', lastKey.startsWith(`${V.phase}|${V.round}|`));
@@ -439,12 +455,18 @@ function lobby() {
     <h2>Der Wichtelraum</h2>
     <div class="card"><div class="code">${V.code}</div>${qr}
       ${isHost ? '<p class="note">QR-Code scannen oder Link teilen</p><button class="ghost" id="share">Einladungslink teilen</button>' : '<p class="note">Du bist dabei! Gleich geht’s los.</p>'}</div>
+    ${V.drinkMode ? '<div class="card center"><h3>Trinkmodus – nur für Erwachsene</h3><p class="note">Kleine Schlucke, keine Shots. Wasser oder Saft zählt genauso. Niemand muss trinken. Wer noch fährt, trinkt keinen Alkohol.</p></div>' : ''}
     <div class="card"><h3>Mit dabei (${V.players.length})</h3>${list(V.players)}</div>
     ${isHost ? `
+      <div class="card"><h3>Modus</h3><div class="row seg"><button data-drink="" class="${V.drinkMode ? '' : 'on'}">Familienspiel</button><button data-drink="1" class="${V.drinkMode ? 'on' : ''}">Trinkspiel (18+)</button></div></div>
       <div class="card"><h3>Runden</h3><div class="row seg">${[6, 9, 12].map(n => `<button data-n="${n}" class="${V.total === n ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="row seg"><button data-team="" class="${V.teams ? '' : 'on'}">Jeder für sich</button><button data-team="1" class="${V.teams ? 'on' : ''}">Zwei Teams</button></div></div>
       <button class="gold" id="start" ${V.players.length < 2 ? 'disabled' : ''}>${V.players.length < 2 ? 'Warte auf Mitspieler …' : 'Spiel starten'}</button>
       <p class="note">Wichtig: Dein Handy ist der Spielleiter. Lass diese Seite offen und den Bildschirm an.</p>` : ''}`;
+  on('[data-drink]', e => {
+    if (e.dataset.drink && !S.drink && !confirm('Trinkspiel: Alle, die trinken, sind volljährig? Kinder müssen beim Beitreten „Kind“ wählen.')) return;
+    S.drink = !!e.dataset.drink; broadcast();
+  });
   on('[data-n]', e => { S.total = +e.dataset.n; broadcast(); });
   on('[data-team]', e => { S.teams = !!e.dataset.team; broadcast(); });
   on('#start', startGame);
@@ -618,6 +640,7 @@ function reveal() {
   app.innerHTML = `
     <h2>${g > 0 ? `+${g} Punkte!` : g < 0 ? `${g} Punkte` : 'Diesmal keine Punkte'}</h2>
     <div class="card" style="text-align:center;white-space:pre-line">${esc(V.info)}</div>
+    ${V.drink ? `<div class="card center drink"><p class="kicker">Trinkkarte</p>${V.drink.map(l => `<p>${esc(l)}</p>`).join('')}</div>` : ''}
     ${teamScore()}
     <div class="card"><h3>Rangliste</h3>${list(V.players, V.gain)}</div>
     ${isHost ? `<button class="gold" id="next">${V.round > V.total ? 'Zur Siegerehrung' : V.round === V.total ? 'Zum Finale' : 'Nächste Runde'}</button>` : '<p class="sub">Der Spielleiter startet die nächste Runde.</p>'}`;

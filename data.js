@@ -95,3 +95,17 @@ const EXPERT = [
     ['Womit rollt man Plätzchenteig aus?', 'Nudelholz', 'Hammer', 'Besen', 'Schneeschaufel'],
     ['Was braucht eine Pflanze zum Wachsen?', 'Wasser und Licht', 'Limonade', 'Dunkelheit allein', 'Musik allein']] }
 ];
+
+// Trinkmodus (nur Erwachsene). Bewusst kleine Mengen, keine Shots.
+const DRINK_CARDS = [
+  'Prost-Runde: Alle Erwachsenen stoßen an und trinken 1 Schluck.',
+  'Wer etwas Rotes trägt, trinkt 1 Schluck.',
+  'Wer heute schon beim Essen genascht hat, trinkt 1 Schluck.',
+  'Die Person mit den lustigsten Socken verteilt 1 Schluck.',
+  'Singt gemeinsam eine Zeile „Jingle Bells“. Wer nicht mitsingt, trinkt 1 Schluck.',
+  'Wichtel-Regel: Bis zur nächsten Runde sagt niemand „Geschenk“. Sonst 1 Schluck.',
+  'Sagt reihum Weihnachtslieder. Wem keins einfällt, trinkt 1 Schluck.',
+  'Wasser-Runde: Alle trinken ein paar Schlucke Wasser.',
+  'Wer das Geschenkpapier noch nicht fertig hatte, trinkt 1 Schluck.',
+  'Kompliment-Runde: Sag deinem linken Nachbarn etwas Nettes oder trink 1 Schluck.'
+];
