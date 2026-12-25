@@ -109,3 +109,62 @@ const DRINK_CARDS = [
   'Wer das Geschenkpapier noch nicht fertig hatte, trinkt 1 Schluck.',
   'Kompliment-Runde: Sag deinem linken Nachbarn etwas Nettes oder trink 1 Schluck.'
 ];
+
+// Mehr Fragen, gleiche Form
+QUIZ_KIDS.push(
+  ['Wie viele Beine hat ein Rentier?', '4', '2', '6', '8'],
+  ['Was trinkt man gern Warmes im Winter?', 'Kakao', 'Eiswasser', 'Eistee', 'Milchshake'],
+  ['Wie heißt das Fest am 31. Dezember?', 'Silvester', 'Ostern', 'Fasching', 'Erntedank'],
+  ['Was fällt im Winter vom Himmel?', 'Schnee', 'Sand', 'Blätter aus Gold', 'Bonbons'],
+  ['Welche Form hat ein Zimtstern?', 'Stern', 'Kreis', 'Dreieck', 'Herz']
+);
+QUIZ_KIDS.push(['Wer hütete in der Weihnachtsgeschichte die Schafe?', 'Die Hirten', 'Die Piraten', 'Die Ritter', 'Die Bäcker']);
+QUIZ_ADULTS.push(
+  ['In welcher Stadt wurde Jesus der Bibel nach geboren?', 'Bethlehem', 'Nazareth', 'Jerusalem', 'Jericho'],
+  ['Welcher Evangelist erzählt von den Sterndeutern aus dem Osten?', 'Matthäus', 'Markus', 'Lukas', 'Johannes'],
+  ['Wie nennt man den 6. Januar?', 'Dreikönigstag', 'Mariä Lichtmess', 'Aschermittwoch', 'Reformationstag'],
+  ['Wer komponierte das Weihnachtsoratorium?', 'Johann Sebastian Bach', 'Wolfgang A. Mozart', 'Ludwig van Beethoven', 'Franz Schubert'],
+  ['Welches Land schenkt London jedes Jahr den Baum für den Trafalgar Square?', 'Norwegen', 'Schweden', 'Finnland', 'Dänemark'],
+  ['Von welcher Band ist „Last Christmas“?', 'Wham!', 'Queen', 'ABBA', 'Take That'],
+  ['Was ist Marzipan hauptsächlich?', 'Mandeln und Zucker', 'Haselnuss und Mehl', 'Kokos und Honig', 'Walnuss und Butter'],
+  ['An welchem Tag ist die längste Nacht, also die Wintersonnenwende?', '21. oder 22. Dezember', '1. Dezember', '31. Dezember', '6. Januar']
+);
+
+// Schwierigere Experten-Fragen (eine davon kommt in jedem Experten-Quiz), Reihenfolge wie EXPERT
+const HARD = [
+  [['Welche drei Farben nennt man die Grundfarben beim Malen?', 'Rot, Gelb, Blau', 'Grün, Orange, Lila', 'Schwarz, Weiß, Grau', 'Rot, Grün, Braun'],
+   ['Was bedeutet die Abkürzung RAL bei Farben vor allem?', 'Ein System für Farbtöne', 'Eine Pinselart', 'Eine Trockenzeit', 'Eine Malerrolle'],
+   ['Was trägt man vor dem Anstrich auf stark saugenden Putz auf?', 'Tiefgrund', 'Politur', 'Wachs', 'Silikon'],
+   ['Welche Farbe liegt im Farbkreis gegenüber von Rot?', 'Grün', 'Blau', 'Gelb', 'Orange']],
+  [['Wie viele bleibende Zähne hat ein Erwachsener mit allen Weisheitszähnen?', '32', '28', '30', '36'],
+   ['Wie heißt die härteste Substanz im menschlichen Körper?', 'Zahnschmelz', 'Knochen', 'Dentin', 'Fingernagel'],
+   ['Aus welchem Material wird moderner Zahnersatz oft gefräst?', 'Zirkonoxid', 'Gips', 'Acrylglas', 'Kupfer'],
+   ['Was wird beim Zahnarzt genommen, damit im Labor ein Modell entstehen kann?', 'Ein Abdruck', 'Ein Röntgenfilm', 'Eine Blutprobe', 'Ein Haar']],
+  [['Wann wurde die Bundeswehr-Luftwaffe gegründet (Jahrzehnt)?', '1950er', '1920er', '1970er', '1990er'],
+   ['Wie nennt man die Kraft, die ein Flugzeug nach oben trägt?', 'Auftrieb', 'Schub', 'Widerstand', 'Fliehkraft'],
+   ['Welches Kampfflugzeug fliegt die Luftwaffe seit den 2000ern?', 'Eurofighter', 'Concorde', 'Spitfire', 'Boeing 747'],
+   ['Wie heißt das Messgerät für die Flughöhe?', 'Höhenmesser', 'Tachometer', 'Kompass', 'Thermometer']],
+  [['Wie heißt die gewählte Vertretung der Bürger in einer Gemeinde?', 'Gemeinderat', 'Bundesrat', 'Aufsichtsrat', 'Ältestenkreis der Kirche'],
+   ['Wofür ist das Standesamt zuständig?', 'Geburten, Ehen, Sterbefälle', 'Autozulassungen', 'Steuererklärungen', 'Baustellenampeln'],
+   ['Was bedeutet „Tagesordnung“ bei einer Sitzung?', 'Liste der Themen', 'Putzplan', 'Speisekarte', 'Sitzplan'],
+   ['Was bedeutet die Abkürzung „i. A.“ vor einer Unterschrift?', 'im Auftrag', 'im Amt', 'in Ablage', 'ist angekommen']],
+  [['Welches Land wurde 2026 Fußball-Weltmeister?', 'Spanien', 'Argentinien', 'Frankreich', 'Brasilien'],
+   ['Gegen wen gewann Spanien 2026 das WM-Finale?', 'Argentinien', 'Frankreich', 'England', 'Brasilien'],
+   ['Wer schoss das Siegtor im WM-Finale 2026?', 'Ferran Torres', 'Lamine Yamal', 'Lionel Messi', 'Harry Kane'],
+   ['Wer ist seit Sommer 2026 Bundestrainer?', 'Jürgen Klopp', 'Julian Nagelsmann', 'Hansi Flick', 'Joachim Löw'],
+   ['In welchen Ländern fand die WM 2026 statt?', 'USA, Kanada, Mexiko', 'Katar', 'Spanien und Portugal', 'Deutschland'],
+   ['Wie viele Mannschaften spielten bei der WM 2026 mit?', '48', '32', '24', '64'],
+   ['Welcher Verein wurde 2026 Deutscher Meister?', 'Bayern München', 'Borussia Dortmund', 'Bayer Leverkusen', 'RB Leipzig']],
+  [['Wer gilt als Begründer der Psychoanalyse?', 'Sigmund Freud', 'Albert Einstein', 'Charles Darwin', 'Isaac Newton'],
+   ['Wessen Hunde-Versuche machten die klassische Konditionierung berühmt?', 'Iwan Pawlow', 'B. F. Skinner', 'Carl Jung', 'Jean Piaget'],
+   ['Wie heißt die Angst vor Spinnen?', 'Arachnophobie', 'Klaustrophobie', 'Agoraphobie', 'Akrophobie'],
+   ['Was bedeutet der Placebo-Effekt?', 'Wirkung allein durch die Erwartung', 'Nebenwirkung eines Impfstoffs', 'Gedächtnisverlust', 'Angst vor Ärzten']],
+  [['Wofür steht beim Feuerlöscher die Brandklasse F?', 'Speiseöle und -fette', 'Metalle', 'Gase', 'Holz und Papier'],
+   ['Welches Gas braucht Feuer aus der Luft?', 'Sauerstoff', 'Stickstoff', 'Helium', 'Neon'],
+   ['Wie heißen die drei Dinge im Verbrennungsdreieck?', 'Brennstoff, Sauerstoff, Wärme', 'Holz, Wasser, Luft', 'Funke, Rauch, Asche', 'Gas, Strom, Licht'],
+   ['Wofür steht die Abkürzung BMA im Brandschutz?', 'Brandmeldeanlage', 'Brandmeisteramt', 'Bereitschafts-Mannschaft', 'Brandmauer-Abstand']],
+  [['Welche Apfelsorte ist als alte, säuerliche Backsorte bekannt?', 'Boskop', 'Kiwi', 'Mirabelle', 'Quitte'],
+   ['Wie heißt das Veredeln eines Obstbaums mit einem Zweig noch?', 'Pfropfen', 'Pflügen', 'Jäten', 'Mulchen'],
+   ['Welche Tiere sind für die Apfelblüte besonders wichtig?', 'Bienen', 'Maulwürfe', 'Igel', 'Frösche'],
+   ['Was gibt man traditionell in den Bratapfel?', 'Nüsse, Rosinen und Zimt', 'Senf und Gurke', 'Käse und Pfeffer', 'Fisch']]
+];

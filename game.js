@@ -88,11 +88,30 @@ function createRoom(tries = 0) {
   });
 }
 
+function kick(id) {
+  const p = P(id);
+  if (!p || id === myId || !confirm(`${p.name} wirklich entfernen?`)) return;
+  (S.banned ||= []).push(id);
+  p.conn?.open && p.conn.send({ t: 'kicked' });
+  S.players = S.players.filter(x => x !== p);
+  if (S.d.bets) delete S.d.bets[id];
+  broadcast();
+}
+const manage = () => !isHost || V.players.length < 2 ? '' : `<div class="card"><h3>Mitspieler verwalten</h3><ul class="list">${V.players.filter(p => p.id !== V.me || V.teams).map(p => `
+  <li>${avatar(p.av)}<span class="nm">${esc(p.name)}</span>
+    ${V.teams ? `<button class="mini t${p.team}" data-swap="${esc(p.id)}">${p.team ? 'Tannen' : 'Sterne'} ⇄</button>` : ''}
+    ${p.id !== V.me ? `<button class="mini red" data-kick="${esc(p.id)}">Kicken</button>` : ''}</li>`).join('')}</ul></div>`;
+const bindManage = () => {
+  on('[data-kick]', e => kick(e.dataset.kick));
+  on('[data-swap]', e => { P(e.dataset.swap).team ^= 1; broadcast(); });
+};
+
 function onMessage(c, m) {
   if (!m || typeof m !== 'object') return;
   if (m.t === 'join') {
     const id = String(m.id).slice(0, 20);
     if (id === myId) return;
+    if (S.banned?.includes(id)) return c.send({ t: 'kicked' });
     let p = P(id);
     if (!p) {
       if (S.players.length >= 12) return c.send({ t: 'full' });
@@ -189,7 +208,7 @@ function startPlay() {
     }
   }
   if (S.game === 'expert') {
-    d.list = shuffle(EXPERT[d.topic].q).slice(0, 3).map(([q, right, ...wrong]) => { const opts = shuffle([right, ...wrong]); return { q, opts, right: opts.indexOf(right) }; });
+    d.list = [...shuffle(EXPERT[d.topic].q).slice(0, 2), shuffle(HARD[d.topic])[0]].map(([q, right, ...wrong]) => { const opts = shuffle([right, ...wrong]); return { q, opts, right: opts.indexOf(right) }; });
     d.idx = 0; d.pts = {}; d.answers = {}; d.showing = false;
     schedule(DURATION.expert, showAnswer);
     return broadcast();
@@ -297,19 +316,24 @@ function finish() {
     const raw = S.players.map(p => gain[p.id] || 0);
     S.players.forEach((p, i) => gain[p.id] = raw[i] > 0 ? Math.max(1, 4 - raw.filter(x => x > raw[i]).length) : 1);
   }
-  const used = [];
-  for (const id of d.used) {
-    const p = P(id), k = powerOf(p);
-    used.push(`${p.name}: ${k.name}`);
-    if (k.mul) gain[id] = (gain[id] || 0) * k.mul;
-    if (k.min) gain[id] = Math.max(gain[id] || 0, k.min);
-    if (k.add) gain[id] = (gain[id] || 0) + k.add;
+  const used = [], blocker = d.used.find(id => powerOf(P(id) || {}).clear);
+  // Reihenfolge zählt: erst eigene Punkte verändern, dann andere ärgern
+  const rank = k => k.crown || k.mul ? 0 : k.cap ? 1 : 2;
+  const active = d.used.filter(P).map(id => ({ id, p: P(id), k: powerOf(P(id)) })).sort((a, b) => rank(a.k) - rank(b.k));
+  for (const { id, p, k } of active) {
+    if (blocker && !k.clear) { used.push(`${p.name}: ${k.name} (gelöscht!)`); continue; }
+    let note = k.name;
     const others = S.players.filter(x => x.id !== id).sort((a, b) => b.score - a.score);
-    if (k.share && others.length) { const last = others[others.length - 1].id; gain[last] = (gain[last] || 0) + k.add; }
-    if (k.steal && others.length) {
-      const top = others[0], n = Math.min(k.steal, top.score + (gain[top.id] || 0));
-      gain[top.id] = (gain[top.id] || 0) - n; gain[id] = (gain[id] || 0) + n;
+    const take = (x, n) => { n = Math.max(0, Math.min(n, x.score + (gain[x.id] || 0))); gain[x.id] = (gain[x.id] || 0) - n; return n; };
+    if (k.crown) { for (const x of others) if (gain[x.id] === 4) gain[x.id] = 3; gain[id] = 4; }
+    if (k.mul) gain[id] = Math.max((gain[id] || 0) * k.mul, (gain[id] || 0) + 2);
+    if (k.add) gain[id] = (gain[id] || 0) + k.add;
+    if (others.length) {
+      if (k.cap) { const x = others[0]; gain[x.id] = Math.min(gain[x.id] || 0, 1); note += ` gegen ${x.name}`; }
+      if (k.steal) { gain[id] = (gain[id] || 0) + take(others[0], k.steal); note += ` bei ${others[0].name}`; }
+      if (k.bomb) { const x = others[Math.random() * others.length | 0]; take(x, k.bomb); note += ` auf ${x.name}`; }
     }
+    used.push(`${p.name}: ${note}`);
   }
   if (used.length) info += `\nSuperkräfte: ${used.join(', ')}`;
   for (const id in gain) if (P(id)) P(id).score += gain[id];
@@ -366,6 +390,7 @@ function connect() {
   const c = conn;
   c.on('open', () => c.send({ t: 'join', id: myId, ...me }));
   c.on('data', m => {
+    if (m.t === 'kicked') return fail('Der Spielleiter hat dich aus dem Raum entfernt.');
     if (m.t === 'full') return fail('Der Raum ist voll (12 Spieler).');
     if (m.t === 'state') { netMsg = ''; joinTries = 0; apply(m.v); }
   });
@@ -457,12 +482,14 @@ function lobby() {
       ${isHost ? '<p class="note">QR-Code scannen oder Link teilen</p><button class="ghost" id="share">Einladungslink teilen</button>' : '<p class="note">Du bist dabei! Gleich geht’s los.</p>'}</div>
     ${V.drinkMode ? '<div class="card center"><h3>Trinkmodus – nur für Erwachsene</h3><p class="note">Kleine Schlucke, keine Shots. Wasser oder Saft zählt genauso. Niemand muss trinken. Wer noch fährt, trinkt keinen Alkohol.</p></div>' : ''}
     <div class="card"><h3>Mit dabei (${V.players.length})</h3>${list(V.players)}</div>
+    ${manage()}
     ${isHost ? `
       <div class="card"><h3>Modus</h3><div class="row seg"><button data-drink="" class="${V.drinkMode ? '' : 'on'}">Familienspiel</button><button data-drink="1" class="${V.drinkMode ? 'on' : ''}">Trinkspiel (18+)</button></div></div>
       <div class="card"><h3>Runden</h3><div class="row seg">${[6, 9, 12].map(n => `<button data-n="${n}" class="${V.total === n ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="row seg"><button data-team="" class="${V.teams ? '' : 'on'}">Jeder für sich</button><button data-team="1" class="${V.teams ? 'on' : ''}">Zwei Teams</button></div></div>
       <button class="gold" id="start" ${V.players.length < 2 ? 'disabled' : ''}>${V.players.length < 2 ? 'Warte auf Mitspieler …' : 'Spiel starten'}</button>
       <p class="note">Wichtig: Dein Handy ist der Spielleiter. Lass diese Seite offen und den Bildschirm an.</p>` : ''}`;
+  bindManage();
   on('[data-drink]', e => {
     if (e.dataset.drink && !S.drink && !confirm('Trinkspiel: Alle, die trinken, sind volljährig? Kinder müssen beim Beitreten „Kind“ wählen.')) return;
     S.drink = !!e.dataset.drink; broadcast();
@@ -564,7 +591,7 @@ function play() {
 
 // Superkraft-Knopf und Störungen liegen außerhalb von #app, damit ein Neuaufbau sie nicht löscht
 const dockEl = document.getElementById('dock'), fxEl = document.getElementById('fx');
-let fxRound = 0, fxSeen = 0;
+let fxRound = 0, fxSeen = 0, shield = 0;
 function dock() {
   const show = V?.phase === 'play' && V.game !== 'finale';
   document.body.classList.toggle('docked', show);
@@ -577,7 +604,7 @@ function dock() {
     <button class="power" aria-label="Superkraft ${k.name}">${avatar(my.av)}<i>★</i></button>`;
   const ask = dockEl.querySelector('.ask');
   dockEl.querySelector('.power').onclick = () => ask.hidden = !ask.hidden;
-  ask.querySelector('button').onclick = () => { ask.hidden = true; beep(660); beep(990, .25, .1); if (k.clear) fxEl.innerHTML = ''; send({ t: 'power' }); };
+  ask.querySelector('button').onclick = () => { ask.hidden = true; beep(660); beep(990, .25, .1); if (k.clear) { fxEl.innerHTML = ''; shield = V.round; } send({ t: 'power' }); };
 }
 function effects() {
   if (V.phase !== 'play') return;
@@ -585,7 +612,7 @@ function effects() {
   for (const f of V.fx) {
     if (f.n <= fxSeen) continue;
     fxSeen = f.n;
-    if (f.by === V.me) continue;
+    if (f.by === V.me || shield === V.round) continue;
     const who = esc(V.players.find(p => p.id === f.by)?.name || '');
     const el = document.createElement('div');
     el.className = 'fx-' + f.type;
@@ -593,7 +620,7 @@ function effects() {
     if (f.type === 'freeze') el.innerHTML = `<b>Bitte warten …<br><small>${who} hat dich in die Warteschleife gelegt</small></b>`;
     if (f.type === 'jet') el.innerHTML = JET;
     fxEl.append(el);
-    setTimeout(() => el.remove(), f.type === 'jet' ? 1600 : 3000);
+    setTimeout(() => el.remove(), f.type === 'jet' ? 1600 : 6000);
   }
 }
 
@@ -643,7 +670,9 @@ function reveal() {
     ${V.drink ? `<div class="card center drink"><p class="kicker">Trinkkarte</p>${V.drink.map(l => `<p>${esc(l)}</p>`).join('')}</div>` : ''}
     ${teamScore()}
     <div class="card"><h3>Rangliste</h3>${list(V.players, V.gain)}</div>
+    ${manage()}
     ${isHost ? `<button class="gold" id="next">${V.round > V.total ? 'Zur Siegerehrung' : V.round === V.total ? 'Zum Finale' : 'Nächste Runde'}</button>` : '<p class="sub">Der Spielleiter startet die nächste Runde.</p>'}`;
+  bindManage();
   on('#next', nextRound);
 }
 

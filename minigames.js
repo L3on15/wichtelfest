@@ -172,15 +172,15 @@ const MINI = [
 
 // Superkräfte, Reihenfolge wie FAMILIE; der letzte Eintrag gilt für Gäste
 const POWERS = [
-  { name: 'Farbklecks', text: 'Kleckst allen anderen die Sicht voll.', fx: 'splat' },
-  { name: 'Goldkrone', text: 'Du bekommst in dieser Runde mindestens 3 Punkte.', min: 3 },
-  { name: 'Überflug', text: 'Ein Jet rauscht durch: +1 Punkt für dich.', add: 1, fx: 'jet' },
-  { name: 'Bitte warten', text: 'Alle anderen hängen 3 Sekunden in der Warteschleife.', fx: 'freeze' },
-  { name: 'Doppelpass', text: 'Deine Punkte zählen in dieser Runde doppelt.', mul: 2 },
-  { name: 'Gedankentrick', text: 'Stibitzt der führenden Person 1 Punkt.', steal: 1 },
-  { name: 'Wasser marsch', text: 'Löscht alle Störungen bei dir und gibt +1 Punkt.', add: 1, clear: true },
-  { name: 'Apfelkuchen', text: '+1 für euch und +1 für die letzte Person in der Rangliste.', add: 1, share: true },
-  { name: 'Sternschnuppe', text: '+1 Punkt für dich.', add: 1 }
+  { name: 'Farbklecks', text: 'Alle anderen sind 6 Sekunden vollgekleckst. Du bekommst +2.', fx: 'splat', add: 2 },
+  { name: 'Kronenraub', text: 'Du bekommst sicher 4 Punkte. Wer die 4 verdient hätte, bekommt nur 3.', crown: true },
+  { name: 'Schneebomben-Abwurf', text: 'Ein Jet bombardiert eine zufällige Person: sie verliert 2, du bekommst +1.', fx: 'jet', add: 1, bomb: 2 },
+  { name: 'Warteschleife', text: 'Alle anderen sind 6 Sekunden gesperrt. Du bekommst +2.', fx: 'freeze', add: 2 },
+  { name: 'Doppelpass', text: 'Deine Punkte zählen doppelt, mindestens +2 extra.', mul: 2 },
+  { name: 'Gedankenklau', text: 'Du klaust der führenden Person 2 Punkte.', steal: 2 },
+  { name: 'Löschzug', text: 'Löscht alle Kräfte der anderen in dieser Runde. Du bekommst +2.', add: 2, clear: true },
+  { name: 'Kaffeekränzchen', text: 'Die führende Person muss Kuchen essen: höchstens 1 Punkt. Ihr bekommt +1.', add: 1, cap: true },
+  { name: 'Sternschnuppe', text: '+2 Punkte für dich.', add: 2 }
 ];
 
 const SYMBOL = [

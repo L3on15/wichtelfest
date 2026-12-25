@@ -131,7 +131,7 @@ button.gold,button.red,button.green{letter-spacing:.02em;border:1px solid #fffff
 .ask small{font-size:.8rem;line-height:1.3}
 .ask button{padding:10px}
 #fx{position:fixed;inset:0;z-index:7;pointer-events:none;overflow:hidden}
-.fx-splat i{position:absolute;width:38vw;max-width:170px;aspect-ratio:1;border-radius:46% 54% 60% 40%/50% 40% 60% 50%;opacity:.93;animation:pop .2s both,fade 3s forwards}
+.fx-splat i{animation-duration:.2s,6s!important;position:absolute;width:38vw;max-width:170px;aspect-ratio:1;border-radius:46% 54% 60% 40%/50% 40% 60% 50%;opacity:.93;animation:pop .2s both,fade 3s forwards}
 @keyframes fade{70%{opacity:.93}to{opacity:0}}
 .fx-freeze{position:absolute;inset:0;background:#0a1230e8;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:auto;font:700 1.8rem Fraunces,serif;padding:24px}
 .fx-freeze small{font-size:1rem;color:var(--mute)}
@@ -177,3 +177,6 @@ p.center{display:block}
 .ice button.bad{background:#10244a}
 .field{min-height:250px;height:44vh}
 .card.drink{background:linear-gradient(180deg,#5a2147,#35122e);border-color:#ff9bc4}
+button.mini{padding:8px 10px;font-size:.8rem;border-radius:10px;flex:none}
+button.mini.t0{background:#8e1f2c}
+button.mini.t1{background:#175c40}
