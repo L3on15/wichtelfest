@@ -181,3 +181,31 @@ button.mini{padding:8px 10px;font-size:.8rem;border-radius:10px;flex:none}
 button.mini.t0{background:#8e1f2c}
 button.mini.t1{background:#175c40}
 .card[hidden]{display:none}
+.about{padding:12px 14px;border-radius:14px;background:#f0c46b1f;border:1px solid #f0c46b66;font-size:.92rem}
+.about b{color:var(--gold)}
+.stroop.crazy{animation:wob .9s ease-in-out infinite alternate}
+@keyframes wob{from{transform:rotate(-7deg) scale(.9)}to{transform:rotate(7deg)}}
+.board{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:6px;max-width:360px;width:100%;margin:0 auto}
+.board button{aspect-ratio:1;padding:0;font-size:1.4rem;border-radius:10px;min-width:0}
+.board button.done{opacity:.4}
+.board button.wrong{outline:4px solid #ff5a67}
+.board.pipes button{background:#1b2752}
+.board.pipes svg{width:100%;height:100%}
+.palette button{height:48px;border:3px solid transparent}
+.palette button.on{border-color:#fff}
+.guess,.tries div{display:flex;gap:8px;justify-content:center}
+.tries{display:flex;flex-direction:column;gap:5px;max-height:24vh;overflow:auto}
+.guess b,.tries b{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#ffffff1c;font-size:1.3rem}
+.tries b.g{background:#1f7a55}.tries b.y{background:#a9761f}.tries b.x{background:#444c63}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.keys button{padding:12px 0}
+.runway{position:relative;height:74px;border-radius:14px;background:#2a3354;overflow:hidden;border:1px solid #fff3}
+.runway i{position:absolute;top:0;bottom:0;background:#2bb57a99}
+.runway b{position:absolute;top:6px;bottom:6px;width:6px;margin-left:-3px;border-radius:4px;background:#ffd84a}
+.cups{position:relative;height:130px}
+.cups button{position:absolute;top:0;height:120px;padding:4px;background:none;box-shadow:none;transition:left .4s}
+.cups button:active{transform:none;box-shadow:none}
+.cups svg{width:100%;height:80px;display:block;transition:transform .25s}
+.cups span{visibility:hidden;color:#ffd84a;font-size:2rem;line-height:1}
+.cups button.open svg{transform:translateY(-14px)}
+.cups button.open.has span{visibility:visible}

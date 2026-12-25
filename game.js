@@ -12,8 +12,8 @@ const CLASSIC = Object.keys(GAMES);
 MINI.forEach(m => GAMES['m' + m.who] = { name: m.title, how: m.how, mini: m });
 GAMES.team = { name: 'Wichtel-Werkstatt', color: '#1f7a55', how: 'Alle zusammen! Ruf deinen Auftrag – wer das Teil hat, tippt es an.' };
 GAMES.expert = { name: 'Experten-Quiz', color: '#c9963c', how: 'Drei leichte Fragen – antworte richtig und schnell!' };
-GAMES.finale = { name: 'Der Eispfad', color: '#2f62a8', how: 'Merk dir den Weg übers Eis und lauf ihn nach.' };
-const DURATION = { wheel: 6000, quiz: 20000, snatch: 20000, mime: 60000, boss: 20000, expert: 15000, team: 45000, finale: 90000 };
+GAMES.finale = { name: 'Finale', color: '#2f62a8', how: 'Das große Finale' };
+const DURATION = { wheel: 6000, quiz: 20000, snatch: 20000, mime: 60000, boss: 20000, expert: 15000, team: 45000, finale: 120000 };
 MINI.forEach(m => DURATION['m' + m.who] = 25000);
 const PARTS = ['Schleife', 'Glöckchen', 'Zahnrad', 'Teddyohr', 'Holzrad', 'Kerze', 'Stern', 'Socke', 'Trommel', 'Puppenhut', 'Schraube', 'Pinsel', 'Murmel', 'Schlüssel', 'Zuckerstange', 'Lokomotive', 'Kreisel', 'Flöte', 'Würfel', 'Knopf', 'Feder', 'Klebstoff', 'Säge', 'Hammer', 'Band', 'Kugel', 'Nussschale', 'Lebkuchen', 'Mütze', 'Schal', 'Laterne', 'Apfel', 'Tanne', 'Schlitten', 'Engel', 'Drachen', 'Ball', 'Buch', 'Kompass', 'Glas', 'Faden', 'Nadel', 'Farbtopf', 'Krone', 'Wagen', 'Brief', 'Paket', 'Mond'];
 // Kinder (und die Figur Basto, Grundschüler) bekommen nie Trink-Anweisungen
@@ -31,6 +31,8 @@ function drinkLines(gain) {
   lines.push(pull('drink', DRINK_CARDS));
   return lines;
 }
+const TIMES = { quiz: [25000, 20000, 12000, 7000], expert: [20000, 15000, 10000, 6000] };
+const setTimes = lvl => { DURATION.quiz = TIMES.quiz[lvl]; DURATION.expert = TIMES.expert[lvl]; };
 const powerOf = p => POWERS[p.av >= FIRST_FAMILY ? p.av - FIRST_FAMILY : POWERS.length - 1];
 
 const $ = s => app.querySelector(s);
@@ -119,9 +121,9 @@ const humans = () => online().filter(p => !p.bot);
 
 // Computer-Ergebnisse: in der Nähe deiner Leistung, mal besser, mal schlechter
 function botResults() {
-  const d = S.d, mine = () => Math.round((d.counts[myId] || 0) * (.5 + Math.random() * .85)) || (Math.random() * 30 | 0);
+  const d = S.d, mine = () => Math.round((d.counts[myId] || 0) * (.5 + Math.random() * .85) * [.75, 1, 1.15, 1.35][S.level ?? 1]) || (Math.random() * 30 | 0);
   for (const p of S.players.filter(p => p.bot)) {
-    if (S.game === 'quiz' && Math.random() < .6) d.answers[p.id] = { a: d.q.adult.right, left: Math.random() * DURATION.quiz };
+    if (S.game === 'quiz' && Math.random() < [.4, .6, .75, .9][S.level ?? 1]) d.answers[p.id] = { a: d.q.adult.right, left: Math.random() * DURATION.quiz };
     if (S.game === 'expert') d.pts[p.id] = (Math.random() * 4 | 0) * 50;
     if (S.game === 'snatch' || GAMES[S.game].mini) d.counts[p.id] = mine();
     if (S.game === 'finale') d.path[p.id] = { level: Math.random() * 4 | 0, done: true };
@@ -198,7 +200,8 @@ function act(id, m) {
 function schedule(ms, fn) { clearTimeout(timer); S.d.end = Date.now() + ms; timer = setTimeout(fn, ms); }
 
 function startGame() {
-  S.round = 0; bags = {}; S.actorTurn = 0; S.players.forEach(p => { p.score = 0; p.spent = false; });
+  setTimes(S.level ?? 1);
+  S.round = 0; bags = { finals: bags.finals }; S.actorTurn = 0; S.players.forEach(p => { p.score = 0; p.spent = false; });
   const pool = shuffle([...MINI.map(m => 'm' + m.who), ...CLASSIC.filter(x => !S.solo || x !== 'mime')]);
   S.queue = Array.from({ length: S.total }, (_, i) => i % 3 === 2 ? 'expert' : pool.pop());
   if (!S.solo) S.queue[shuffle(S.queue.map((_, i) => i).filter(i => i % 3 !== 2))[0]] = 'team';
@@ -209,7 +212,7 @@ function startGame() {
 
 function nextRound() {
   if (S.round > S.total) { S.phase = 'end'; S.d = {}; clearTimeout(timer); return broadcast(); }
-  if (S.round === S.total) { S.round++; S.game = 'finale'; S.phase = 'bet'; S.d = { bets: Object.fromEntries(S.players.filter(p => p.bot).map(p => [p.id, [0, .25, .5, 1][Math.random() * 4 | 0]])) }; clearTimeout(timer); return broadcast(); }
+  if (S.round === S.total) { S.round++; S.game = 'finale'; S.phase = 'bet'; S.fin = pull('finals', [0, 1, 2, 3, 4, 5, 6, 7, 8]); S.d = { bets: Object.fromEntries(S.players.filter(p => p.bot).map(p => [p.id, [0, .25, .5, 1][Math.random() * 4 | 0]])) }; clearTimeout(timer); return broadcast(); }
   S.round++;
   S.game = S.queue.shift(); S.phase = 'wheel';
   S.d = S.game === 'expert' ? { topic: S.topics.pop() } : {};
@@ -224,26 +227,26 @@ function startPlay() {
     d.answers = {};
     d.q = {};
     for (const [key, list] of [['kid', QUIZ_KIDS], ['adult', QUIZ_ADULTS]]) {
-      const [q, right, ...wrong] = pull(key, list);
+      const [q, right, ...wrong] = S.level === 0 ? pull('kid', QUIZ_KIDS) : pull(key, list);
       const opts = shuffle([right, ...wrong]);
       d.q[key] = { q, opts, right: opts.indexOf(right) };
     }
   }
   if (S.game === 'expert') {
-    d.list = [...shuffle(EXPERT[d.topic].q).slice(0, 2), shuffle(HARD[d.topic])[0]].map(([q, right, ...wrong]) => { const opts = shuffle([right, ...wrong]); return { q, opts, right: opts.indexOf(right) }; });
+    d.list = [...shuffle(EXPERT[d.topic].q).slice(0, 3 - (S.level ?? 1)), ...shuffle(HARD[d.topic]).slice(0, S.level ?? 1)].map(([q, right, ...wrong]) => { const opts = shuffle([right, ...wrong]); return { q, opts, right: opts.indexOf(right) }; });
     d.idx = 0; d.pts = {}; d.answers = {}; d.showing = false;
     schedule(DURATION.expert, showAnswer);
     return broadcast();
   }
   if (S.game === 'team') {
     const on = online(), parts = shuffle(PARTS);
-    d.items = {}; d.task = {}; d.done = 0; d.target = on.length * 4;
+    d.items = {}; d.task = {}; d.done = 0; d.target = on.length * ((S.level ?? 1) + 3);
     on.forEach(p => d.items[p.id] = parts.splice(0, 4));
     on.forEach(p => newTask(p.id));
   }
   if (S.game === 'finale') { d.seed = Math.random() * 1e9 | 0; d.path = {}; }
   if (S.game === 'snatch') { d.seed = Math.random() * 1e9 | 0; }
-  if (S.game === 'boss') { d.target = humans().reduce((a, p) => a + (p.kid ? 35 : 60), 0); }
+  if (S.game === 'boss') { d.target = humans().reduce((a, p) => a + (p.kid ? 35 : 60) * TEMPO[S.level ?? 1], 0); }
   if (S.game === 'mime') {
     const on = online();
     d.actor = on[S.actorTurn++ % on.length].id;
@@ -326,7 +329,7 @@ function finish() {
     for (const p of S.players) {
       const level = d.path[p.id]?.level || 0, pct = d.bets[p.id] || 0, stake = Math.round(p.score * pct);
       gain[p.id] = level >= 3 ? stake + 4 : level === 2 ? 0 : -stake;
-      lines.push(`${p.name}: ${level}/3 Brücken, gesetzt ${stake} → ${gain[p.id] > 0 ? '+' : ''}${gain[p.id]}`);
+      lines.push(`${p.name}: ${level}/3 Stufen, gesetzt ${stake} → ${gain[p.id] > 0 ? '+' : ''}${gain[p.id]}`);
     }
     info = lines.join('\n');
   }
@@ -367,7 +370,7 @@ function finish() {
 // Jedes Gerät bekommt nur, was es sehen darf
 function view(p) {
   const d = S.d, v = {
-    phase: S.phase, solo: !!S.solo, game: S.game, round: S.round, total: S.total, teams: S.teams, code,
+    phase: S.phase, level: S.level ?? 1, fin: S.fin, solo: !!S.solo, game: S.game, round: S.round, total: S.total, teams: S.teams, code,
     left: d.end ? Math.max(0, d.end - Date.now()) : 0, me: p.id,
     players: S.players.map(({ id, name, av, kid, team, score, online }) => ({ id, name, av, kid, team, score, online }))
   };
@@ -438,7 +441,7 @@ function apply(v) {
     if (v.phase === 'reveal') beep(v.gain?.[v.me] ? 988 : 220, .35);
     if (v.phase === 'end') jingle();
   }
-  V = v; endAt = Date.now() + v.left; render(); effects();
+  V = v; setTimes(v.level); endAt = Date.now() + v.left; render(); effects();
 }
 
 const banner = () => netMsg && V ? `<div class="warn">${esc(netMsg)}</div>` : '';
@@ -449,8 +452,23 @@ const list = (players, gain) => `<ul class="list">${[...players].sort((a, b) => 
     ${gain?.[p.id] ? `<span class="plus">${gain[p.id] > 0 ? '+' : ''}${gain[p.id]}</span>` : ''}${V.phase === 'lobby' ? '' : `<span class="pt">${p.score}</span>`}
   </li>`).join('')}</ul>`;
 const teamScore = () => V.teams ? `<div class="row">${[0, 1].map(t => `<div class="card" style="align-items:center;gap:0"><span class="tag t${t}">Team ${t ? 'Tannen' : 'Sterne'}</span><span class="count">${V.players.filter(p => p.team === t).reduce((a, p) => a + p.score, 0)}</span></div>`).join('')}</div>` : '';
-const header = () => `<div class="top"><span>${V.round > V.total ? 'Finale' : `Runde ${V.round} von ${V.total}`}</span><span>${GAMES[V.game].name}</span></div><div class="bar"><i></i></div>`;
+const header = () => `<div class="top"><span>${V.round > V.total ? 'Finale' : `Runde ${V.round} von ${V.total}`}</span><span>${V.game === 'finale' ? finalName(V.fin) : GAMES[V.game].name}</span></div><div class="bar"><i></i></div>`;
 const on = (sel, fn, ev = 'click') => app.querySelectorAll(sel).forEach(e => e.addEventListener(ev, x => fn(e, x)));
+
+const BIO = [
+  'Schwingt den Pinsel und bringt Farbe ins Fest.',
+  'Behält im Zahnlabor jeden Auftrag im Blick – und glänzt wie eine Krone.',
+  'Hoch hinaus: bei der Luftwaffe zu Hause und nie ohne Überblick.',
+  'Die gute Seele im Vorzimmer – ohne Termin geht hier gar nichts.',
+  'Lebt für den Fußball und dribbelt jeden aus.',
+  'Schaut dir in die Augen und weiß, was du gleich tippst.',
+  'Werkfeuerwehr: immer einsatzbereit, wenn die Lichterkette raucht.',
+  'Zwei für alle Fälle: mit Erfahrung, Apfelkuchen und Schlitzohr-Lächeln.'
+];
+function about() {
+  const i = me.av - FIRST_FAMILY, k = i >= 0 ? POWERS[i] : POWERS[POWERS.length - 1];
+  return `<p>${i >= 0 ? BIO[i] : 'Gast beim Wichtelfest – herzlich willkommen!'}</p><p><b>${k.name}:</b> ${k.text}</p>`;
+}
 
 function home(err = '') {
   const invited = (qs.get('raum') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
@@ -461,6 +479,7 @@ function home(err = '') {
       <input id="name" maxlength="18" placeholder="Dein Name" value="${esc(me.name)}" autocomplete="off">
       <h3>Wähle deine Figur</h3>
       <div class="heroes">${FAMILIE.map((f, k) => `<button class="hero ${k + FIRST_FAMILY === me.av ? 'on' : ''}" data-av="${k + FIRST_FAMILY}">${avatar(k + FIRST_FAMILY)}<span><b>${f.name}</b><small>${f.job} · ${POWERS[k].name}</small></span></button>`).join('')}</div>
+      <div class="about" id="about" aria-live="polite">${about()}</div>
       <p class="note">Oder als Gast:</p>
       <div class="avatars">${GUEST_ART.map((_, i) => `<button class="pick ${i === me.av ? 'on' : ''}" data-av="${i}" aria-label="Gast ${i + 1}">${avatar(i)}</button>`).join('')}</div>
       <div class="row seg"><button data-kid="" class="${me.kid ? '' : 'on'}">Groß</button><button data-kid="1" class="${me.kid ? 'on' : ''}">Kind (bis ca. 10)</button></div>
@@ -473,6 +492,7 @@ function home(err = '') {
   const save = () => { me.name = $('#name').value.trim(); store('name', me.name); store('av', me.av); store('kid', me.kid); wake(); beep(660); return me.name || ($('#name').focus(), false); };
   on('[data-av]', e => {
     me.av = +e.dataset.av;
+    $('#about').innerHTML = about();
     const name = $('#name'), fam = FAMILIE[me.av - FIRST_FAMILY];
     if (fam) name.value = fam.name; else if (FAMILIE.some(f => f.name === name.value)) name.value = '';
     app.querySelectorAll('[data-av]').forEach(x => x.classList.toggle('on', x === e)); });
@@ -486,7 +506,7 @@ function render() {
   if (!V) { if (netMsg) app.innerHTML = `<h1>Wichtelfest</h1><div class="card" style="align-items:center">${esc(netMsg)}</div><button class="ghost" id="cancel">Abbrechen</button>`, on('#cancel', () => fail('')); return; }
   // Nur neu aufbauen, wenn sich etwas Sichtbares ändert; sonst gezielt aktualisieren
   const key = [V.phase, V.round, netMsg,
-    V.phase === 'bet' ? `${V.bet}|${V.n}` : V.phase === 'play' ? { quiz: V.mine, expert: `${V.step}|${V.mine}|${V.right}`, mime: V.word, team: `${V.task}|${V.done}`, snatch: '', boss: '' }[V.game] ?? '' : JSON.stringify([V.players, V.teams, V.total, V.drinkMode])].join('|');
+    V.phase === 'bet' ? `${V.bet}|${V.n}` : V.phase === 'play' ? { quiz: V.mine, expert: `${V.step}|${V.mine}|${V.right}`, mime: V.word, team: `${V.task}|${V.done}`, snatch: '', boss: '' }[V.game] ?? '' : JSON.stringify([V.players, V.teams, V.total, V.drinkMode, V.level])].join('|');
   dock();
   if (key === lastKey) return update();
   app.classList.toggle('still', lastKey.startsWith(`${V.phase}|${V.round}|`));
@@ -503,12 +523,14 @@ function lobby() {
   app.innerHTML = `
     <h2>${V.solo ? 'Solo-Abenteuer' : 'Der Wichtelraum'}</h2>
     <div class="card" ${V.solo ? 'hidden' : ''}><div class="code">${V.code}</div>${qr}
+      <p class="note">Schwierigkeit: <b>${LEVELS[V.level]}</b></p>
       ${isHost ? '<p class="note">QR-Code scannen oder Link teilen</p><button class="ghost" id="share">Einladungslink teilen</button>' : '<p class="note">Du bist dabei! Gleich geht’s los.</p>'}</div>
     ${V.drinkMode ? '<div class="card center"><h3>Trinkmodus – nur für Erwachsene</h3><p class="note">Kleine Schlucke, keine Shots. Wasser oder Saft zählt genauso. Niemand muss trinken. Wer noch fährt, trinkt keinen Alkohol.</p></div>' : ''}
     <div class="card"><h3>Mit dabei (${V.players.length})</h3>${list(V.players)}</div>
     ${manage()}
     ${isHost ? `
       <div class="card" ${V.solo ? 'hidden' : ''}><h3>Modus</h3><div class="row seg"><button data-drink="" class="${V.drinkMode ? '' : 'on'}">Familienspiel</button><button data-drink="1" class="${V.drinkMode ? 'on' : ''}">Trinkspiel (18+)</button></div></div>
+      <div class="card"><h3>Schwierigkeit</h3><div class="grid seg">${LEVELS.map((n, i) => `<button data-level="${i}" class="${V.level === i ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       <div class="card"><h3>Runden</h3><div class="row seg">${[6, 9, 12].map(n => `<button data-n="${n}" class="${V.total === n ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="row seg"><button data-team="" class="${V.teams ? '' : 'on'}">Jeder für sich</button><button data-team="1" class="${V.teams ? 'on' : ''}">Zwei Teams</button></div></div>
       <button class="gold" id="start" ${V.players.length < 2 ? 'disabled' : ''}>${V.players.length < 2 ? 'Warte auf Mitspieler …' : 'Spiel starten'}</button>
@@ -518,6 +540,7 @@ function lobby() {
     if (e.dataset.drink && !S.drink && !confirm('Trinkspiel: Alle, die trinken, sind volljährig? Kinder müssen beim Beitreten „Kind“ wählen.')) return;
     S.drink = !!e.dataset.drink; broadcast();
   });
+  on('[data-level]', e => { S.level = +e.dataset.level; broadcast(); });
   on('[data-n]', e => { S.total = +e.dataset.n; broadcast(); });
   on('[data-team]', e => { S.teams = !!e.dataset.team; broadcast(); });
   on('#start', startGame);
@@ -595,15 +618,15 @@ function play() {
   if (V.game === 'finale') {
     app.innerHTML = `${header()}<div id="pfad" class="stack"></div><p class="note" id="others"></p>${skip}`;
     const round = V.round, el = $('#pfad'), kid = V.players.find(p => p.id === V.me).kid;
-    const state = { level: V.done?.level || 0, lives: V.done?.done ? 0 : kid ? 4 : 3 };
-    eispfad({ el, kid, seed: V.seed, state, live: () => el.isConnected && V.round === round && V.phase === 'play' && Date.now() < endAt,
+    const state = { level: V.done?.level || 0, lives: V.done?.done ? 0 : lives(kid, V.level) };
+    runFinal({ el, game: V.fin, kid, lvl: V.level, seed: V.seed, state, live: () => el.isConnected && V.round === round && V.phase === 'play' && Date.now() < endAt,
       report: () => send({ t: 'path', level: state.level, done: state.level >= 3 || state.lives <= 0 }) });
   }
   const mini = GAMES[V.game].mini;
   if (mini) {
     app.innerHTML = `${header()}<div class="count" id="n">${local.n}</div><p class="note">${mini.how}</p><div id="mini"></div>${skip}`;
     const round = V.round, el = $('#mini'), live = () => el.isConnected && V.round === round && V.phase === 'play' && Date.now() < endAt;
-    mini.play({ el, live, kid: V.players.find(p => p.id === V.me).kid, add: n => {
+    mini.play({ el, live, lvl: V.level, kid: V.players.find(p => p.id === V.me).kid, add: n => {
       local.n = Math.max(0, local.n + n);
       const c = document.getElementById('n');
       if (c) c.textContent = local.n;
@@ -669,14 +692,14 @@ function spawn() {
     send({ t: 'score', n: local.n });
   });
   f.append(b);
-  setTimeout(() => b.remove(), my.kid ? 1700 : 1150);
+  setTimeout(() => b.remove(), (my.kid ? 1700 : 1150) / TEMPO[V.level]);
 }
 
 function bet() {
   const my = V.players.find(p => p.id === V.me);
-  app.innerHTML = `<header class="title"><p>Das große Finale</p><h2>Der Eispfad</h2></header>
-    <div class="card center"><p>Drei Brücken aus Eis. Merk dir den sicheren Weg und lauf ihn nach.</p>
-      <p><b>3 Brücken:</b> Einsatz gewonnen + 4<br><b>2 Brücken:</b> Einsatz zurück<br><b>0–1 Brücke:</b> Einsatz weg</p></div>
+  app.innerHTML = `<header class="title"><p>Das große Finale</p><h2>${finalName(V.fin)}</h2></header>
+    <div class="card center">${V.fin < 8 ? `<div style="width:96px;height:96px">${avatar(FIRST_FAMILY + V.fin)}</div><p class="kicker">Das Finale von ${FAMILIE[V.fin].name}</p>` : ''}<p>${finalHow(V.fin)}</p>
+      <p><b>3 Stufen:</b> Einsatz gewonnen + 4<br><b>2 Stufen:</b> Einsatz zurück<br><b>0–1 Stufe:</b> Einsatz weg</p></div>
     <div class="card"><h3>Wie viel setzt du auf dich? Du hast ${my.score} Punkte.</h3>
       <div class="grid">${FINALE_BETS.map(([v, n]) => `<button data-v="${v}" class="${V.bet === v ? 'gold' : ''}">${n}<br><small>${Math.round(my.score * v)} Punkte</small></button>`).join('')}</div>
       <p class="note">Geheim – ${V.n} von ${V.players.filter(p => p.online).length} haben gesetzt.</p></div>
