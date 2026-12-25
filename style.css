@@ -180,3 +180,4 @@ p.center{display:block}
 button.mini{padding:8px 10px;font-size:.8rem;border-radius:10px;flex:none}
 button.mini.t0{background:#8e1f2c}
 button.mini.t1{background:#175c40}
+.card[hidden]{display:none}

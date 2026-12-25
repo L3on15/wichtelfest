@@ -19,7 +19,7 @@ const PARTS = ['Schleife', 'Glöckchen', 'Zahnrad', 'Teddyohr', 'Holzrad', 'Kerz
 // Kinder (und die Figur Basto, Grundschüler) bekommen nie Trink-Anweisungen
 const isKid = p => p.kid || p.av === FIRST_FAMILY + 4;
 function drinkLines(gain) {
-  const adults = online().filter(p => !isKid(p));
+  const adults = online().filter(p => !isKid(p) && !p.bot);
   if (!adults.length) return null;
   const all = online().map(p => gain[p.id] || 0), max = Math.max(...all), min = Math.min(...all), lines = [];
   const names = l => l.map(p => p.name).join(' und ');
@@ -97,7 +97,7 @@ function kick(id) {
   if (S.d.bets) delete S.d.bets[id];
   broadcast();
 }
-const manage = () => !isHost || V.players.length < 2 ? '' : `<div class="card"><h3>Mitspieler verwalten</h3><ul class="list">${V.players.filter(p => p.id !== V.me || V.teams).map(p => `
+const manage = () => !isHost || V.solo || V.players.length < 2 ? '' : `<div class="card"><h3>Mitspieler verwalten</h3><ul class="list">${V.players.filter(p => p.id !== V.me || V.teams).map(p => `
   <li>${avatar(p.av)}<span class="nm">${esc(p.name)}</span>
     ${V.teams ? `<button class="mini t${p.team}" data-swap="${esc(p.id)}">${p.team ? 'Tannen' : 'Sterne'} ⇄</button>` : ''}
     ${p.id !== V.me ? `<button class="mini red" data-kick="${esc(p.id)}">Kicken</button>` : ''}</li>`).join('')}</ul></div>`;
@@ -105,6 +105,28 @@ const bindManage = () => {
   on('[data-kick]', e => kick(e.dataset.kick));
   on('[data-swap]', e => { P(e.dataset.swap).team ^= 1; broadcast(); });
 };
+
+/* Alleine spielen: kein Netzwerk, drei Computer-Wichtel als Gegner */
+function createSolo() {
+  isHost = true; code = '';
+  const free = shuffle(FAMILIE.map((_, i) => i).filter(i => i + FIRST_FAMILY !== me.av)).slice(0, 3);
+  S = { phase: 'lobby', solo: true, round: 0, total: 9, queue: [], teams: false, game: null, d: {},
+    players: [{ id: myId, ...me, score: 0, team: 0, online: true },
+      ...free.map((f, i) => ({ id: 'bot' + i, name: FAMILIE[f].name, av: f + FIRST_FAMILY, kid: false, score: 0, team: (i + 1) % 2, online: true, bot: true }))] };
+  broadcast();
+}
+const humans = () => online().filter(p => !p.bot);
+
+// Computer-Ergebnisse: in der Nähe deiner Leistung, mal besser, mal schlechter
+function botResults() {
+  const d = S.d, mine = () => Math.round((d.counts[myId] || 0) * (.5 + Math.random() * .85)) || (Math.random() * 30 | 0);
+  for (const p of S.players.filter(p => p.bot)) {
+    if (S.game === 'quiz' && Math.random() < .6) d.answers[p.id] = { a: d.q.adult.right, left: Math.random() * DURATION.quiz };
+    if (S.game === 'expert') d.pts[p.id] = (Math.random() * 4 | 0) * 50;
+    if (S.game === 'snatch' || GAMES[S.game].mini) d.counts[p.id] = mine();
+    if (S.game === 'finale') d.path[p.id] = { level: Math.random() * 4 | 0, done: true };
+  }
+}
 
 function onMessage(c, m) {
   if (!m || typeof m !== 'object') return;
@@ -177,9 +199,9 @@ function schedule(ms, fn) { clearTimeout(timer); S.d.end = Date.now() + ms; time
 
 function startGame() {
   S.round = 0; bags = {}; S.actorTurn = 0; S.players.forEach(p => { p.score = 0; p.spent = false; });
-  const pool = shuffle([...MINI.map(m => 'm' + m.who), ...CLASSIC]);
+  const pool = shuffle([...MINI.map(m => 'm' + m.who), ...CLASSIC.filter(x => !S.solo || x !== 'mime')]);
   S.queue = Array.from({ length: S.total }, (_, i) => i % 3 === 2 ? 'expert' : pool.pop());
-  S.queue[shuffle(S.queue.map((_, i) => i).filter(i => i % 3 !== 2))[0]] = 'team';
+  if (!S.solo) S.queue[shuffle(S.queue.map((_, i) => i).filter(i => i % 3 !== 2))[0]] = 'team';
   const here = new Set(online().map(p => p.av - FIRST_FAMILY));
   S.topics = shuffle(EXPERT.map((_, i) => i)).sort((a, b) => here.has(a) - here.has(b)); // Anwesende zuerst (vom Ende gezogen)
   nextRound();
@@ -187,7 +209,7 @@ function startGame() {
 
 function nextRound() {
   if (S.round > S.total) { S.phase = 'end'; S.d = {}; clearTimeout(timer); return broadcast(); }
-  if (S.round === S.total) { S.round++; S.game = 'finale'; S.phase = 'bet'; S.d = { bets: {} }; clearTimeout(timer); return broadcast(); }
+  if (S.round === S.total) { S.round++; S.game = 'finale'; S.phase = 'bet'; S.d = { bets: Object.fromEntries(S.players.filter(p => p.bot).map(p => [p.id, [0, .25, .5, 1][Math.random() * 4 | 0]])) }; clearTimeout(timer); return broadcast(); }
   S.round++;
   S.game = S.queue.shift(); S.phase = 'wheel';
   S.d = S.game === 'expert' ? { topic: S.topics.pop() } : {};
@@ -221,7 +243,7 @@ function startPlay() {
   }
   if (S.game === 'finale') { d.seed = Math.random() * 1e9 | 0; d.path = {}; }
   if (S.game === 'snatch') { d.seed = Math.random() * 1e9 | 0; }
-  if (S.game === 'boss') { d.target = online().reduce((a, p) => a + (p.kid ? 35 : 60), 0); }
+  if (S.game === 'boss') { d.target = humans().reduce((a, p) => a + (p.kid ? 35 : 60), 0); }
   if (S.game === 'mime') {
     const on = online();
     d.actor = on[S.actorTurn++ % on.length].id;
@@ -242,9 +264,9 @@ function newTask(id) {
 
 function checkDone() {
   if (S.phase !== 'play') return;
-  if (S.game === 'quiz' && online().every(p => S.d.answers[p.id])) finish();
-  if (S.game === 'expert' && !S.d.showing && online().every(p => S.d.answers[p.id])) showAnswer();
-  if (S.game === 'finale' && online().every(p => S.d.path[p.id]?.done)) finish();
+  if (S.game === 'quiz' && humans().every(p => S.d.answers[p.id])) finish();
+  if (S.game === 'expert' && !S.d.showing && humans().every(p => S.d.answers[p.id])) showAnswer();
+  if (S.game === 'finale' && humans().every(p => S.d.path[p.id]?.done)) finish();
 }
 
 function showAnswer() {
@@ -264,6 +286,7 @@ function showAnswer() {
 function finish() {
   if (S.phase !== 'play') return;
   clearTimeout(timer);
+  if (S.solo) botResults();
   const d = S.d, gain = {};
   let info = '';
   if (S.game === 'quiz') {
@@ -344,7 +367,7 @@ function finish() {
 // Jedes Gerät bekommt nur, was es sehen darf
 function view(p) {
   const d = S.d, v = {
-    phase: S.phase, game: S.game, round: S.round, total: S.total, teams: S.teams, code,
+    phase: S.phase, solo: !!S.solo, game: S.game, round: S.round, total: S.total, teams: S.teams, code,
     left: d.end ? Math.max(0, d.end - Date.now()) : 0, me: p.id,
     players: S.players.map(({ id, name, av, kid, team, score, online }) => ({ id, name, av, kid, team, score, online }))
   };
@@ -445,7 +468,7 @@ function home(err = '') {
     <div class="card">
       <input id="code" maxlength="4" placeholder="Raumcode" value="${invited}" style="text-transform:uppercase;letter-spacing:.3em" autocapitalize="characters" autocomplete="off">
       <button class="red" id="join">Mitspielen</button>
-      ${invited ? '' : '<button class="gold" id="host">Neues Spiel eröffnen</button>'}
+      ${invited ? '' : '<button class="gold" id="host">Neues Spiel eröffnen</button><button class="ghost" id="solo">Alleine spielen</button>'}
     </div>`;
   const save = () => { me.name = $('#name').value.trim(); store('name', me.name); store('av', me.av); store('kid', me.kid); wake(); beep(660); return me.name || ($('#name').focus(), false); };
   on('[data-av]', e => {
@@ -456,6 +479,7 @@ function home(err = '') {
   on('[data-kid]', e => { me.kid = !!e.dataset.kid; app.querySelectorAll('[data-kid]').forEach(x => x.classList.toggle('on', x === e)); });
   on('#join', () => { const c = $('#code').value.toUpperCase().trim(); if (!save()) return; if (c.length !== 4) return $('#code').focus(); joinTries = 0; joinRoom(c); });
   on('#host', () => save() && createRoom());
+  on('#solo', () => save() && createSolo());
 }
 
 function render() {
@@ -475,20 +499,20 @@ function render() {
 function lobby() {
   const url = `${location.origin}${location.pathname}?raum=${V.code}${qs.get('srv') ? '&srv=' + +qs.get('srv') : ''}`;
   let qr = '';
-  if (isHost) { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = `<div class="qr">${q.createSvgTag({ scalable: true, margin: 0 })}</div>`; }
+  if (isHost && !V.solo) { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = `<div class="qr">${q.createSvgTag({ scalable: true, margin: 0 })}</div>`; }
   app.innerHTML = `
-    <h2>Der Wichtelraum</h2>
-    <div class="card"><div class="code">${V.code}</div>${qr}
+    <h2>${V.solo ? 'Solo-Abenteuer' : 'Der Wichtelraum'}</h2>
+    <div class="card" ${V.solo ? 'hidden' : ''}><div class="code">${V.code}</div>${qr}
       ${isHost ? '<p class="note">QR-Code scannen oder Link teilen</p><button class="ghost" id="share">Einladungslink teilen</button>' : '<p class="note">Du bist dabei! Gleich geht’s los.</p>'}</div>
     ${V.drinkMode ? '<div class="card center"><h3>Trinkmodus – nur für Erwachsene</h3><p class="note">Kleine Schlucke, keine Shots. Wasser oder Saft zählt genauso. Niemand muss trinken. Wer noch fährt, trinkt keinen Alkohol.</p></div>' : ''}
     <div class="card"><h3>Mit dabei (${V.players.length})</h3>${list(V.players)}</div>
     ${manage()}
     ${isHost ? `
-      <div class="card"><h3>Modus</h3><div class="row seg"><button data-drink="" class="${V.drinkMode ? '' : 'on'}">Familienspiel</button><button data-drink="1" class="${V.drinkMode ? 'on' : ''}">Trinkspiel (18+)</button></div></div>
+      <div class="card" ${V.solo ? 'hidden' : ''}><h3>Modus</h3><div class="row seg"><button data-drink="" class="${V.drinkMode ? '' : 'on'}">Familienspiel</button><button data-drink="1" class="${V.drinkMode ? 'on' : ''}">Trinkspiel (18+)</button></div></div>
       <div class="card"><h3>Runden</h3><div class="row seg">${[6, 9, 12].map(n => `<button data-n="${n}" class="${V.total === n ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="row seg"><button data-team="" class="${V.teams ? '' : 'on'}">Jeder für sich</button><button data-team="1" class="${V.teams ? 'on' : ''}">Zwei Teams</button></div></div>
       <button class="gold" id="start" ${V.players.length < 2 ? 'disabled' : ''}>${V.players.length < 2 ? 'Warte auf Mitspieler …' : 'Spiel starten'}</button>
-      <p class="note">Wichtig: Dein Handy ist der Spielleiter. Lass diese Seite offen und den Bildschirm an.</p>` : ''}`;
+      <p class="note">${V.solo ? 'Du spielst gegen drei Computer-Wichtel.' : 'Wichtig: Dein Handy ist der Spielleiter. Lass diese Seite offen und den Bildschirm an.'}</p>` : ''}`;
   bindManage();
   on('[data-drink]', e => {
     if (e.dataset.drink && !S.drink && !confirm('Trinkspiel: Alle, die trinken, sind volljährig? Kinder müssen beim Beitreten „Kind“ wählen.')) return;
