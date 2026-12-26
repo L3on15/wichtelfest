@@ -3,7 +3,7 @@
 @font-face{font-family:Nunito;src:url(nunito-bold.woff2) format("woff2");font-weight:800;font-display:swap}
 
 :root{--night:#0b1530;--night2:#17274d;--gold:#f0c46b;--gold2:#c9963c;--red:#c2303d;--red2:#8e1f2c;--green:#1f7a55;--snow:#f6f3ea;--mute:#a9b6d3}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+*{touch-action:manipulation;box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100%}
 body{font:600 17px/1.45 Nunito,system-ui,sans-serif;color:var(--snow);background:var(--night);overflow-x:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.15}

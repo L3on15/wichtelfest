@@ -761,3 +761,6 @@ setInterval(() => {
 addEventListener('beforeunload', e => { if (isHost && S && S.phase !== 'lobby') e.preventDefault(); });
 
 home();
+
+// Kein Zoomen durch schnelles Tippen oder Zwei-Finger-Gesten (iPhone)
+for (const ev of ['dblclick', 'gesturestart']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
