@@ -209,3 +209,48 @@ button.mini.t1{background:#175c40}
 .cups span{visibility:hidden;color:#ffd84a;font-size:2rem;line-height:1}
 .cups button.open svg{transform:translateY(-14px)}
 .cups button.open.has span{visibility:visible}
+
+/* ---------- Premium-Feinschliff ---------- */
+body:after{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,#0009)}
+#sky{animation:aurora 14s ease-in-out infinite alternate}
+@keyframes aurora{to{filter:hue-rotate(28deg) brightness(1.12)}}
+#app>*:nth-child(2){animation-delay:.06s}#app>*:nth-child(3){animation-delay:.12s}#app>*:nth-child(4){animation-delay:.18s}#app>*:nth-child(5){animation-delay:.24s}
+#app>*{animation-timing-function:cubic-bezier(.2,1.3,.4,1)}
+.card{backdrop-filter:blur(8px)}
+button{position:relative;overflow:hidden;transition:transform .08s,filter .15s}
+button.gold:after,button.red:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,#fff7,transparent);animation:shine 3.2s infinite;pointer-events:none}
+@keyframes shine{55%,100%{left:130%}}
+button:active:not(:disabled){filter:brightness(1.35)}
+.power{overflow:visible}
+.title h1{background-size:100% 200%;animation:shimmer 3s ease-in-out infinite alternate}
+@keyframes shimmer{to{filter:drop-shadow(0 0 18px #f0c46baa)}}
+.list li{animation:slide .4s both}
+.list li:nth-child(2){animation-delay:.08s}.list li:nth-child(3){animation-delay:.16s}.list li:nth-child(4){animation-delay:.24s}.list li:nth-child(n+5){animation-delay:.32s}
+@keyframes slide{from{opacity:0;transform:translateX(-18px)}}
+.list li>b{width:28px;height:28px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem;background:#ffffff1a}
+.list li:nth-child(1)>b{background:linear-gradient(#ffe9a8,#c9963c);color:#3a2606}
+.list li:nth-child(2)>b{background:linear-gradient(#f4f7ff,#98a3bd);color:#1d2440}
+.list li:nth-child(3)>b{background:linear-gradient(#f0b98a,#9c5f34);color:#2b1606}
+#intro-screen{position:fixed;inset:0;z-index:20;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#22387a,#050a1c 75%);animation:introout 2.6s forwards}
+#intro-screen p{letter-spacing:.35em;text-transform:uppercase;font-size:.75rem;color:#d9c9a0;animation:in 1s both}
+#intro-screen h1{animation:logo 1.6s cubic-bezier(.2,1.4,.4,1) both;font-size:clamp(3rem,15vw,5rem)}
+#intro-screen i{width:60%;height:2px;background:linear-gradient(90deg,transparent,#f0c46b,transparent);animation:line 1.6s both}
+@keyframes logo{from{opacity:0;transform:scale(.6);letter-spacing:.2em}}
+@keyframes line{from{width:0}}
+@keyframes introout{80%{opacity:1}to{opacity:0;visibility:hidden}}
+#music{position:fixed;top:34px;right:8px;z-index:9;width:38px;height:38px;padding:0;border-radius:50%;font-size:1.1rem;color:#ffe09a;background:#121e43cc;border:1px solid #d9a441;box-shadow:none}
+#music.off{opacity:.55;text-decoration:line-through}
+.top{padding-right:36px}
+#confetti{position:fixed;inset:0;z-index:12;pointer-events:none}
+#countdown{position:fixed;inset:0;z-index:11;pointer-events:none;display:flex;align-items:center;justify-content:center}
+#countdown b{font:700 clamp(5rem,34vw,10rem) Fraunces,serif;color:#ffe9b0;text-shadow:0 0 40px #f0c46b,0 8px 0 #0008;animation:count .8s both}
+@keyframes count{from{scale:2.2;opacity:0}25%{scale:1;opacity:1}to{scale:.85;opacity:0}}
+.who{display:flex;align-items:center;gap:8px;padding:10px;text-align:left}
+.who .av{width:40px;height:40px;flex:none}
+.who span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.92rem}
+.who.on{outline:3px solid var(--gold);opacity:1}
+.who.top{background:linear-gradient(180deg,#2b9a6c,#175c40);opacity:1}
+.traitor{border-color:#ff5a67;background:linear-gradient(180deg,#4a1a3a,#23102a)}
+.bigbox{display:flex;justify-content:center;animation:float 2s ease-in-out infinite alternate}
+.bigbox .av{width:150px;height:150px;filter:drop-shadow(0 0 28px #f0c46b99)}
+@keyframes float{to{transform:translateY(-12px) rotate(3deg)}}

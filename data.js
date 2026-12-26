@@ -168,3 +168,7 @@ const HARD = [
    ['Welche Tiere sind für die Apfelblüte besonders wichtig?', 'Bienen', 'Maulwürfe', 'Igel', 'Frösche'],
    ['Was gibt man traditionell in den Bratapfel?', 'Nüsse, Rosinen und Zimt', 'Senf und Gurke', 'Käse und Pfeffer', 'Fisch']]
 ];
+
+const WOULD = ['Wer würde eher heimlich alle Plätzchen aufessen?', 'Wer würde eher beim Geschenke-Einpacken verzweifeln?', 'Wer würde eher unter dem Christbaum einschlafen?', 'Wer würde eher die Geschenke schon vorher suchen?', 'Wer würde eher am lautesten Weihnachtslieder singen?', 'Wer würde eher den Braten anbrennen lassen?', 'Wer würde eher den Weihnachtsmann überlisten?', 'Wer würde eher bei „Mensch ärgere dich nicht“ schummeln?', 'Wer würde eher im Schlafanzug zur Bescherung kommen?', 'Wer würde eher ein Geschenk weiterverschenken?', 'Wer würde eher stundenlang einen Schneemann bauen?', 'Wer würde eher beim Film zuerst weinen?', 'Wer würde eher die letzte Kloßportion holen?', 'Wer würde eher eine Schneeballschlacht anfangen?', 'Wer würde eher vergessen, wo die Geschenke versteckt sind?'];
+// Verräter-Spiel: [Kategorie, Wort]
+const SPY_WORDS = [['Essen', 'Lebkuchen'], ['Essen', 'Gans'], ['Essen', 'Bratapfel'], ['Getränk', 'Kinderpunsch'], ['Deko', 'Christbaumkugel'], ['Deko', 'Adventskranz'], ['Deko', 'Lichterkette'], ['Figur', 'Schneemann'], ['Figur', 'Nussknacker'], ['Figur', 'Engel'], ['Tier', 'Rentier'], ['Tier', 'Pinguin'], ['Ort', 'Weihnachtsmarkt'], ['Ort', 'Kirche'], ['Ding', 'Schlitten'], ['Ding', 'Adventskalender'], ['Ding', 'Wunschzettel'], ['Ding', 'Kerze']];
