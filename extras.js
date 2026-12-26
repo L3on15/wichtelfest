@@ -63,7 +63,6 @@
 
   window.juice = v => {
     if (!chosen && v.phase === 'lobby') set(isHost);
-    if (v.phase === 'disc') set(false); // Weihnachtsmusik aus, sonst überlagert sie den Song
     const key = v.phase + v.round;
     if (key === last) return;
     last = key;

@@ -161,7 +161,6 @@ function act(id, m) {
     return broadcast();
   }
   if (S.phase === 'bet' && m.t === 'bet') { d.bets[id] = FINALE_BETS.some(b => b[0] === m.v) ? m.v : 0; return broadcast(); }
-  if (S.phase === 'disc') return plAct(id, m);
   if (S.phase !== 'play' || m.r !== S.round) return;
   if (S.game === 'finale') {
     if (m.t !== 'path') return;
@@ -480,7 +479,6 @@ function view(p) {
   };
   if (S.phase === 'reveal') { v.gain = d.gain; v.info = d.info; v.drink = isKid(p) ? null : d.drink; }
   v.drinkMode = !!S.drink;
-  if (S.phase === 'disc') v.dc = plView();
   if (S.game === 'expert') v.topic = d.topic;
   if (S.phase === 'auction') { v.bid = d.bids[p.id] ?? null; v.n = Object.keys(d.bids).length; }
   if (S.phase === 'auctionResult') { v.text = d.text; v.winner = d.winner; }
@@ -615,12 +613,12 @@ function render() {
   if (!V) { if (netMsg) app.innerHTML = `<h1>Wichtelfest</h1><div class="card" style="align-items:center">${esc(netMsg)}</div><button class="ghost" id="cancel">Abbrechen</button>`, on('#cancel', () => fail('')); return; }
   // Nur neu aufbauen, wenn sich etwas Sichtbares ändert; sonst gezielt aktualisieren
   const key = [V.phase, V.round, netMsg,
-    V.phase === 'disc' ? JSON.stringify([V.dc, V.players]) : V.phase === 'bet' ? `${V.bet}|${V.n}` : V.phase === 'auction' ? `${V.bid}|${V.n}` : V.phase === 'play' ? { quiz: V.mine, expert: `${V.step}|${V.mine}|${V.right}`, mime: V.word, team: `${V.task}|${V.done}`, vote: `${V.step}|${V.mine}|${!!V.tally}`, spy: `${V.step}|${V.mine}`, snatch: '', boss: '' }[V.game] ?? '' : JSON.stringify([V.players, V.teams, V.total, V.drinkMode, V.level])].join('|');
+    V.phase === 'bet' ? `${V.bet}|${V.n}` : V.phase === 'auction' ? `${V.bid}|${V.n}` : V.phase === 'play' ? { quiz: V.mine, expert: `${V.step}|${V.mine}|${V.right}`, mime: V.word, team: `${V.task}|${V.done}`, vote: `${V.step}|${V.mine}|${!!V.tally}`, spy: `${V.step}|${V.mine}`, snatch: '', boss: '' }[V.game] ?? '' : JSON.stringify([V.players, V.teams, V.total, V.drinkMode, V.level])].join('|');
   dock();
   if (key === lastKey) return update();
   app.classList.toggle('still', lastKey.startsWith(`${V.phase}|${V.round}|`));
   lastKey = key;
-  ({ lobby, wheel, auction: auctionView, auctionResult, bet, play, reveal, end, disc })[V.phase]();
+  ({ lobby, wheel, auction: auctionView, auctionResult, bet, play, reveal, end })[V.phase]();
   if (netMsg) app.insertAdjacentHTML('beforeend', banner());
   update();
 }
@@ -643,7 +641,6 @@ function lobby() {
       <div class="card"><h3>Runden</h3><div class="row seg">${[6, 9, 12].map(n => `<button data-n="${n}" class="${V.total === n ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="row seg"><button data-team="" class="${V.teams ? '' : 'on'}">Jeder für sich</button><button data-team="1" class="${V.teams ? 'on' : ''}">Zwei Teams</button></div></div>
       <button class="gold" id="start" ${V.players.length < 2 ? 'disabled' : ''}>${V.players.length < 2 ? 'Warte auf Mitspieler …' : 'Spiel starten'}</button>
-      ${plLobby()}
       <p class="note">${V.solo ? 'Du spielst gegen drei Computer-Wichtel.' : 'Wichtig: Dein Handy ist der Spielleiter. Lass diese Seite offen und den Bildschirm an.'}</p>` : ''}`;
   bindManage();
   on('[data-drink]', e => {
@@ -654,7 +651,6 @@ function lobby() {
   on('[data-n]', e => { S.total = +e.dataset.n; broadcast(); });
   on('[data-team]', e => { S.teams = !!e.dataset.team; broadcast(); });
   on('#start', startGame);
-  plBind();
   on('#share', e => navigator.share ? navigator.share({ title: 'Wichtelfest', url }).catch(() => {}) : navigator.clipboard?.writeText(url).then(() => e.textContent = 'Link kopiert', () => e.textContent = url));
 }
 
