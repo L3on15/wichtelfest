@@ -764,3 +764,11 @@ home();
 
 // Kein Zoomen durch schnelles Tippen oder Zwei-Finger-Gesten (iPhone)
 for (const ev of ['dblclick', 'gesturestart']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+// iPhone: schnelles Doppeltippen zoomt trotz allem. Den Zoom abfangen und den Klick selbst auslösen.
+let lastTap = 0;
+document.addEventListener('touchend', e => {
+  const now = Date.now();
+  if (now - lastTap < 400 && !e.target.closest('input')) { e.preventDefault(); e.target.closest('button')?.click(); }
+  lastTap = now;
+}, { passive: false });
+document.addEventListener('touchmove', e => e.touches.length > 1 && e.preventDefault(), { passive: false });
