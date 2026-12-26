@@ -764,11 +764,16 @@ home();
 
 // Kein Zoomen durch schnelles Tippen oder Zwei-Finger-Gesten (iPhone)
 for (const ev of ['dblclick', 'gesturestart']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
-// iPhone: schnelles Doppeltippen zoomt trotz allem. Den Zoom abfangen und den Klick selbst auslösen.
-let lastTap = 0;
-document.addEventListener('touchend', e => {
-  const now = Date.now();
-  if (now - lastTap < 400 && !e.target.closest('input')) { e.preventDefault(); e.target.closest('button')?.click(); }
-  lastTap = now;
-}, { passive: false });
-document.addEventListener('touchmove', e => e.touches.length > 1 && e.preventDefault(), { passive: false });
+// iPhone: Doppeltippen darf nie zoomen. Jedes Antippen wird selbst behandelt – der Handler hängt
+// direkt am berührten Element, weil Geschenke/Flammen beim Antippen verschwinden.
+document.addEventListener('pointerdown', e => { // Capture: läuft, bevor das Spiel das Element entfernt
+  const t = e.target, x = e.clientX, y = e.clientY;
+  if (e.pointerType !== 'touch' || t.closest('input')) return;
+  t.ontouchend = end => {
+    const p = end.changedTouches[0];
+    if (Math.hypot(p.clientX - x, p.clientY - y) > 12) return; // Wischen/Scrollen
+    end.preventDefault();
+    t.closest('button')?.click();
+  };
+}, true);
+document.addEventListener('touchstart', e => e.touches.length > 1 && e.preventDefault(), { passive: false });
