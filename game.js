@@ -776,4 +776,8 @@ document.addEventListener('pointerdown', e => { // Capture: läuft, bevor das Sp
     t.closest('button')?.click();
   };
 }, true);
-document.addEventListener('touchstart', e => e.touches.length > 1 && e.preventDefault(), { passive: false });
+// Im Spiel schon den Beginn der Berührung abfangen: damit kann Safari gar keinen Doppeltipp erkennen.
+// (Klicks lösen wir oben selbst aus, Zeiger-Ereignisse kommen trotzdem an.)
+document.addEventListener('touchstart', e => {
+  if (e.touches.length > 1 || (V?.phase === 'play' && e.target.closest?.('button, .field, #mini, #pfad, #dock'))) e.preventDefault();
+}, { passive: false });
