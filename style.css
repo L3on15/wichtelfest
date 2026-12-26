@@ -254,3 +254,15 @@ button:active:not(:disabled){filter:brightness(1.35)}
 .bigbox{display:flex;justify-content:center;animation:float 2s ease-in-out infinite alternate}
 .bigbox .av{width:150px;height:150px;filter:drop-shadow(0 0 28px #f0c46b99)}
 @keyframes float{to{transform:translateY(-12px) rotate(3deg)}}
+
+/* Plattenzeit */
+.vinyl{width:96px;height:96px;margin:0 auto;border-radius:50%;background:radial-gradient(circle,#111 0 4px,var(--gold) 5px 18px,transparent 19px),repeating-radial-gradient(circle,#0b0b10 0 3px,#23232e 4px 5px);box-shadow:0 8px 20px #0008;animation:turn 2.4s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.timeline{display:flex;flex-direction:column;gap:8px}
+.disc-card{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:#ffffff0f}
+.disc-card b{font:700 1.4rem Fraunces,serif;color:var(--gold)}
+.disc-card small{display:block;color:var(--mute)}
+.disc-card.new{outline:2px solid #7fe0ad}
+.slot{padding:8px;box-shadow:none;background:transparent;border:2px dashed #f0c46b66}
+.slot.on{border-style:solid;background:#f0c46b33}
+@media (prefers-reduced-motion:reduce){.vinyl{animation:none}}
