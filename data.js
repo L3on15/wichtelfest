@@ -172,3 +172,98 @@ const HARD = [
 const WOULD = ['Wer würde eher heimlich alle Plätzchen aufessen?', 'Wer würde eher beim Geschenke-Einpacken verzweifeln?', 'Wer würde eher unter dem Christbaum einschlafen?', 'Wer würde eher die Geschenke schon vorher suchen?', 'Wer würde eher am lautesten Weihnachtslieder singen?', 'Wer würde eher den Braten anbrennen lassen?', 'Wer würde eher den Weihnachtsmann überlisten?', 'Wer würde eher bei „Mensch ärgere dich nicht“ schummeln?', 'Wer würde eher im Schlafanzug zur Bescherung kommen?', 'Wer würde eher ein Geschenk weiterverschenken?', 'Wer würde eher stundenlang einen Schneemann bauen?', 'Wer würde eher beim Film zuerst weinen?', 'Wer würde eher die letzte Kloßportion holen?', 'Wer würde eher eine Schneeballschlacht anfangen?', 'Wer würde eher vergessen, wo die Geschenke versteckt sind?'];
 // Verräter-Spiel: [Kategorie, Wort]
 const SPY_WORDS = [['Essen', 'Lebkuchen'], ['Essen', 'Gans'], ['Essen', 'Bratapfel'], ['Getränk', 'Kinderpunsch'], ['Deko', 'Christbaumkugel'], ['Deko', 'Adventskranz'], ['Deko', 'Lichterkette'], ['Figur', 'Schneemann'], ['Figur', 'Nussknacker'], ['Figur', 'Engel'], ['Tier', 'Rentier'], ['Tier', 'Pinguin'], ['Ort', 'Weihnachtsmarkt'], ['Ort', 'Kirche'], ['Ding', 'Schlitten'], ['Ding', 'Adventskalender'], ['Ding', 'Wunschzettel'], ['Ding', 'Kerze']];
+
+// Besonders schwer: nur für die Person, um deren Thema es geht (Reihenfolge wie EXPERT)
+const PRO = [
+  [['Welche RAL-Nummer hat Reinweiß?', '9010', '9001', '9016', '9005'],
+   ['Was ist das Bindemittel einer Silikatfarbe?', 'Kaliwasserglas', 'Acrylharz', 'Leinöl', 'Kalkkasein'],
+   ['Wofür steht die Abkürzung WDVS?', 'Wärmedämm-Verbundsystem', 'Wand-Deck-Versiegelung', 'Wasserdichte Verputzschicht', 'Werkstoff-Daten-Verzeichnis'],
+   ['Welche Nassabriebklasse nach DIN EN 13300 ist die widerstandsfähigste?', 'Klasse 1', 'Klasse 3', 'Klasse 5', 'Klasse 10'],
+   ['Welche Spachtel-Qualitätsstufe bei Gipsplatten ist die höchste?', 'Q4', 'Q1', 'Q2', 'A+']],
+  [['Welchen Zahn bezeichnet die FDI-Nummer 33?', 'Unterer linker Eckzahn', 'Oberer rechter Eckzahn', 'Unterer rechter Backenzahn', 'Oberer linker Schneidezahn'],
+   ['Welches Gerät ahmt im Labor die Kieferbewegungen nach?', 'Artikulator', 'Parallelometer', 'Pindexgerät', 'Autoklav'],
+   ['Wie nennt man die Kaufläche fachlich?', 'Okklusalfläche', 'Mesialfläche', 'Bukkalfläche', 'Apikalfläche'],
+   ['Wie heißt eine Teilprothese mit gegossenem Metallgerüst?', 'Modellgussprothese', 'Totalprothese', 'Teleskopbrücke', 'Interimsprothese'],
+   ['Wie viele Milchmolaren hat ein vollständiges Milchgebiss?', '8', '4', '12', '6']],
+  [['An welchem Standort liegt das Taktische Luftwaffengeschwader 74?', 'Neuburg an der Donau', 'Wittmund', 'Büchel', 'Nörvenich'],
+   ['Welchen Beinamen trägt das Taktische Luftwaffengeschwader 71?', 'Richthofen', 'Boelcke', 'Immelmann', 'Steinhoff'],
+   ['Welches Flugzeug soll den Tornado in der nuklearen Teilhabe ersetzen?', 'F-35', 'F-16', 'Gripen', 'Rafale'],
+   ['Wofür steht „QRA“ bei der Alarmrotte?', 'Quick Reaction Alert', 'Quality Radar Area', 'Queue Runway Access', 'Quiet Rescue Action'],
+   ['Wofür steht der Buchstabe Q im NATO-Alphabet?', 'Quebec', 'Queen', 'Quartz', 'Quito']],
+  [['Welcher Artikel des Grundgesetzes sichert die kommunale Selbstverwaltung?', 'Artikel 28', 'Artikel 1', 'Artikel 79', 'Artikel 116'],
+   ['Wie lange dauert die Amtszeit eines ersten Bürgermeisters in Bayern regulär?', '6 Jahre', '4 Jahre', '5 Jahre', '8 Jahre'],
+   ['Was regelt die DIN 5008?', 'Gestaltung von Schreiben und Briefen', 'Aktenvernichtung', 'Büromöbel', 'Fluchtwege'],
+   ['Was legt eine Gemeinde mit dem „Hebesatz“ fest?', 'Die Höhe bestimmter Gemeindesteuern', 'Die Zahl der Stadträte', 'Die Gehälter im Rathaus', 'Die Sitzungstermine'],
+   ['Wie heißt das Recht, das eine Gemeinde selbst erlässt?', 'Satzung', 'Gesetz', 'Richtlinie der EU', 'Urteil']],
+  [['Welches Land wurde 1930 der erste Fußball-Weltmeister?', 'Uruguay', 'Brasilien', 'Italien', 'Argentinien'],
+   ['Wer schoss im WM-Finale 2014 das Siegtor?', 'Mario Götze', 'Thomas Müller', 'Miroslav Klose', 'Toni Kroos'],
+   ['Welcher Verein wurde 2024 ohne Niederlage Deutscher Meister?', 'Bayer Leverkusen', 'Bayern München', 'VfB Stuttgart', 'Borussia Dortmund'],
+   ['Wer gewann die Europameisterschaft 2024?', 'Spanien', 'England', 'Deutschland', 'Frankreich'],
+   ['Wie groß ist der Radius des Anstoßkreises?', '9,15 m', '11 m', '7,32 m', '16,5 m']],
+  [['Wer gründete 1879 in Leipzig das erste Labor für experimentelle Psychologie?', 'Wilhelm Wundt', 'Sigmund Freud', 'William James', 'Alfred Adler'],
+   ['Welcher Faktor gehört NICHT zu den „Big Five“?', 'Intelligenz', 'Offenheit', 'Verträglichkeit', 'Gewissenhaftigkeit'],
+   ['Was untersuchte das Milgram-Experiment?', 'Gehorsam gegenüber Autorität', 'Gedächtnis im Schlaf', 'Farbwahrnehmung', 'Spracherwerb'],
+   ['Was misst Cronbachs Alpha?', 'Die interne Konsistenz', 'Die Effektstärke', 'Den Intelligenzquotienten', 'Die Reaktionszeit'],
+   ['Welche Hirnstruktur ist zentral für das Bilden neuer Erinnerungen?', 'Hippocampus', 'Kleinhirn', 'Hirnstamm', 'Hypophyse']],
+  [['Wofür steht die GAMS-Regel?', 'Gefahr erkennen, Absperren, Menschen retten, Spezialkräfte', 'Gerät anlegen, Alarm, Melden, Sichern', 'Gas abdrehen, Atmen, Messen, Spülen', 'Gruppe antreten, Ausrüsten, Marsch, Start'],
+   ['Aus wie vielen Personen besteht eine Löschgruppe?', '9', '6', '12', '3'],
+   ['Welchen Innendurchmesser hat ein B-Druckschlauch?', '75 mm', '52 mm', '110 mm', '25 mm'],
+   ['Welcher Stoff hat die UN-Nummer 1203?', 'Benzin', 'Propan', 'Chlor', 'Ammoniak'],
+   ['Wofür steht HLF?', 'Hilfeleistungs-Löschgruppenfahrzeug', 'Hoch-Leistungs-Feuerlöscher', 'Haupt-Lösch-Fahrdienst', 'Hydranten-Lade-Funktion']],
+  [['Wie heißt die Lehre von den Obstsorten?', 'Pomologie', 'Podologie', 'Ornithologie', 'Önologie'],
+   ['Welches Gas lässt Äpfel und anderes Obst nachreifen?', 'Ethylen', 'Helium', 'Methan', 'Ozon'],
+   ['Aus welchem Land stammt der Cox Orange?', 'England', 'Italien', 'Neuseeland', 'Deutschland'],
+   ['Welche Pilzkrankheit macht dunkle Flecken auf Äpfeln?', 'Apfelschorf', 'Feuerbrand', 'Mosaikvirus', 'Braunfäule der Kartoffel'],
+   ['Was ist Hirschhornsalz in der Weihnachtsbäckerei?', 'Ein Backtriebmittel', 'Ein Gewürz', 'Eine Zuckerart', 'Ein Farbstoff']]
+];
+
+// Noch mehr Fragen für den allgemeinen Pool
+QUIZ_KIDS.push(
+  ['Welche Farbe hat Schnee?', 'Weiß', 'Grün', 'Rot', 'Schwarz'],
+  ['Wie heißt der Tag vor dem ersten Weihnachtsfeiertag?', 'Heiligabend', 'Silvester', 'Karfreitag', 'Nikolaustag'],
+  ['Was zündet man am Adventskranz an?', 'Kerzen', 'Wunderkerzen aus Schnee', 'Taschenlampen', 'Lagerfeuer'],
+  ['Welches Tier kann nicht fliegen, aber gut schwimmen?', 'Pinguin', 'Spatz', 'Adler', 'Taube'],
+  ['Wo wohnt der Weihnachtsmann in vielen Geschichten?', 'Am Nordpol', 'In der Wüste', 'Auf dem Mond', 'Im Meer'],
+  ['Womit fährt man den verschneiten Berg hinunter?', 'Mit dem Schlitten', 'Mit dem Tretboot', 'Mit dem Fahrstuhl', 'Mit dem Traktor'],
+  ['Was zieht man an die Hände, wenn es kalt ist?', 'Handschuhe', 'Socken', 'Mützen', 'Stiefel'],
+  ['Wie viele Könige kamen zur Krippe?', '3', '1', '7', '10'],
+  ['Was wird aus Schnee, wenn es warm wird?', 'Wasser', 'Sand', 'Stein', 'Glas'],
+  ['Wie heißt die Zeit vor Weihnachten?', 'Advent', 'Fastenzeit', 'Ferienzeit', 'Erntezeit']
+);
+QUIZ_ADULTS.push(
+  ['Aus welchem Land stammt der Brauch des Julbocks?', 'Schweden', 'Spanien', 'Griechenland', 'Türkei'],
+  ['Wer schrieb das Märchen „Das kleine Mädchen mit den Schwefelhölzern“?', 'Hans Christian Andersen', 'Brüder Grimm', 'Wilhelm Hauff', 'Selma Lagerlöf'],
+  ['In welchem Film muss Kevin allein zu Hause bleiben?', 'Kevin – Allein zu Haus', 'Der Grinch', 'Tatsächlich… Liebe', 'Die Geister, die ich rief'],
+  ['Wer singt „All I Want for Christmas Is You“?', 'Mariah Carey', 'Whitney Houston', 'Céline Dion', 'Madonna'],
+  ['Wie heißt der Weihnachtsmann in den Niederlanden am 5. Dezember?', 'Sinterklaas', 'Père Noël', 'Babbo Natale', 'Joulupukki'],
+  ['Welches Gas lässt einen Ballon am Weihnachtsmarkt schweben?', 'Helium', 'Sauerstoff', 'Kohlendioxid', 'Stickstoff'],
+  ['Wie viele Zacken hat ein natürlicher Schneekristall meist?', '6', '4', '5', '8'],
+  ['Welche Stadt hat den Striezelmarkt?', 'Dresden', 'Nürnberg', 'Stuttgart', 'Aachen'],
+  ['Wie heißt das österreichische Schreckwesen, das den Nikolaus begleitet?', 'Krampus', 'Yeti', 'Basilisk', 'Kobold vom Dach'],
+  ['An welchem Datum ist Nikolaustag?', '6. Dezember', '11. November', '13. Dezember', '24. November']
+);
+EXPERT.forEach((t, i) => t.q.push(...[
+  [['Womit reinigt man einen Pinsel nach Dispersionsfarbe?', 'Mit Wasser', 'Mit Honig', 'Mit Mehl', 'Gar nicht möglich'], ['Was braucht man, um hohe Wände zu erreichen?', 'Leiter oder Verlängerungsstange', 'Gummistiefel', 'Sonnenbrille', 'Kochtopf']],
+  [['Womit putzt man die Zahnzwischenräume?', 'Zahnseide', 'Wattebausch', 'Haarbürste', 'Strohhalm'], ['Wie heißen die ersten Zähne eines Kindes?', 'Milchzähne', 'Käsezähne', 'Sahnezähne', 'Butterzähne']],
+  [['Wie heißt der Raum, in dem der Pilot sitzt?', 'Cockpit', 'Kombüse', 'Kajüte', 'Führerstand der Lok'], ['Was braucht ein Flugzeug zum Fliegen an den Seiten?', 'Tragflächen', 'Ruder aus Holz', 'Ketten', 'Kufen']],
+  [['Was macht man mit einem Termin, der nicht passt?', 'Verschieben', 'Aufessen', 'Bemalen', 'Ignorieren und schweigen'], ['Womit beglaubigt man oft ein amtliches Schreiben?', 'Stempel und Unterschrift', 'Fingerfarbe', 'Glitzer', 'Aufkleber']],
+  [['Wie nennt man den Anstoß von der Seitenlinie mit den Händen?', 'Einwurf', 'Abstoß', 'Freistoß', 'Anpfiff'], ['Was passiert bei zwei Gelben Karten?', 'Platzverweis', 'Ein Tor für den Gegner', 'Nichts', 'Halbzeit']],
+  [['Was tut vielen gut, wenn sie gestresst sind?', 'Pause und Bewegung', 'Noch mehr Arbeit', 'Kein Schlaf', 'Streit suchen'], ['Wie nennt man eine starke Angst vor etwas?', 'Phobie', 'Allergie', 'Diät', 'Hobby']],
+  [['Welche Farbe haben Feuerwehrautos meistens?', 'Rot', 'Rosa', 'Braun', 'Lila'], ['Was macht man bei dichtem Rauch?', 'Unten bleiben und raus', 'Aufrecht stehen bleiben', 'Sich verstecken', 'Fenster putzen']],
+  [['Was steckt in der Mitte eines Apfels?', 'Das Kerngehäuse', 'Ein Stein wie bei der Kirsche', 'Eine Nuss', 'Nichts'], ['Womit macht man Teig süß?', 'Zucker', 'Essig', 'Salz', 'Pfeffer']]
+][i]));
+HARD.forEach((list, i) => list.push(...[
+  [['Welche Farbe entsteht, wenn man Komplementärfarben mischt?', 'Ein trüber Grau-Braun-Ton', 'Reines Weiß', 'Leuchtendes Pink', 'Neongrün'], ['Was bedeutet „deckend“ bei einer Farbe?', 'Der Untergrund scheint nicht durch', 'Sie trocknet nie', 'Sie ist wasserlöslich', 'Sie glänzt stark']],
+  [['Wie heißt der Teil des Zahns, der im Kiefer steckt?', 'Wurzel', 'Krone', 'Höcker', 'Schmelz'], ['Was ist ein Implantat?', 'Eine künstliche Zahnwurzel', 'Eine Zahnpasta', 'Ein Röntgenbild', 'Eine Spange']],
+  [['Wie heißt der Flugschreiber umgangssprachlich?', 'Blackbox', 'Redbox', 'Flightbook', 'Tacho'], ['Was ist ein Hangar?', 'Eine Flugzeughalle', 'Eine Landebahn', 'Ein Funkturm', 'Ein Tankwagen']],
+  [['Wie heißt das schriftliche Ergebnis einer Sitzung?', 'Protokoll', 'Rezept', 'Quittung', 'Fahrplan'], ['Was bedeutet „cc“ bei einer E-Mail?', 'Kopie an weitere Empfänger', 'Sehr dringend', 'Nur für den Chef', 'Anhang fehlt']],
+  [['Wie weit ist der Elfmeterpunkt vom Tor entfernt?', '11 Meter', '9 Meter', '16 Meter', '7 Meter'], ['Was ist ein Hattrick?', 'Drei Tore eines Spielers in einem Spiel', 'Drei Gelbe Karten', 'Ein Tor mit dem Kopf', 'Ein Eigentor']],
+  [['Wie nennt man Ebbinghaus’ Darstellung, wie schnell wir Gelerntes vergessen?', 'Vergessenskurve', 'Lernleiter', 'Bedürfnispyramide', 'Stresswelle'], ['Was ist eine Intervention in der Psychologie?', 'Eine gezielte Maßnahme zur Veränderung', 'Eine Messung des Gewichts', 'Ein Schlafstadium', 'Eine Art Test ohne Ziel']],
+  [['Welche Nummer hat der europaweite Notruf?', '112', '911', '110', '116117'], ['Was zeigt ein Hydrantenschild an?', 'Wo die Wasserentnahme liegt', 'Wo man parken darf', 'Die Hausnummer', 'Eine Gasleitung zum Heizen']],
+  [['Welche Apfelsorte ist außen oft knallgrün und sehr sauer?', 'Granny Smith', 'Gala', 'Fuji', 'Red Delicious'], ['Was bedeutet „den Teig gehen lassen“?', 'Ruhen, damit er aufgeht', 'Ihn wegbringen', 'Ihn ausrollen', 'Ihn einfrieren']]
+][i]));
+
+WOULD.push('Wer würde eher das Geschenkpapier aufheben und wiederverwenden?', 'Wer würde eher beim Plätzchenbacken die Küche verwüsten?', 'Wer würde eher im Schnee ausrutschen?', 'Wer würde eher um Mitternacht noch Reste essen?', 'Wer würde eher alle mit einem Witz zum Lachen bringen?', 'Wer würde eher das ganze Haus mit Lichterketten zuhängen?', 'Wer würde eher die Fernbedienung nicht hergeben?', 'Wer würde eher ein Haustier mit Mütze verkleiden?', 'Wer würde eher zu spät zum Essen kommen?', 'Wer würde eher beim Wichteln verraten, wen er gezogen hat?');
+SPY_WORDS.push(['Essen', 'Plätzchen'], ['Essen', 'Raclette'], ['Essen', 'Marzipan'], ['Essen', 'Mandarine'], ['Getränk', 'Kakao'], ['Deko', 'Mistelzweig'], ['Deko', 'Krippe'], ['Figur', 'Christkind'], ['Figur', 'Nikolaus'], ['Tier', 'Esel'], ['Tier', 'Eisbär'], ['Ort', 'Skipiste'], ['Ort', 'Wohnzimmer'], ['Ding', 'Stiefel'], ['Ding', 'Schneekugel'], ['Ding', 'Geschenkpapier'], ['Ding', 'Wunderkerze'], ['Tätigkeit', 'Bescherung']);
+WORDS_MIME.push('Weihnachtsbaum fällen', 'Teig kneten', 'Lametta aufhängen', 'Auf dem Eis ausrutschen', 'Braten anschneiden', 'Weihnachtskarte schreiben', 'Glocke läuten', 'Mandarine schälen', 'Ski fahren', 'Kamin anzünden');
+WORDS_TALK.push('Schneekugel', 'Spekulatius', 'Heiligabend', 'Rentierschlitten', 'Christmette', 'Bratapfel', 'Tannenduft', 'Geschenkschleife', 'Adventssonntag', 'Schneepflug');

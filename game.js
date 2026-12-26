@@ -35,6 +35,7 @@ function drinkLines(gain) {
 }
 const TIMES = { quiz: [25000, 20000, 12000, 7000], expert: [20000, 15000, 10000, 6000] };
 const setTimes = lvl => { DURATION.quiz = TIMES.quiz[lvl]; DURATION.expert = TIMES.expert[lvl]; };
+const questionsFor = (p, d) => p.av !== FIRST_FAMILY + d.topic ? d.list : p.kid ? d.kidPro : d.pro;
 const powerOf = p => POWERS[p.av >= FIRST_FAMILY ? p.av - FIRST_FAMILY : POWERS.length - 1];
 
 const $ = s => app.querySelector(s);
@@ -216,7 +217,7 @@ function schedule(ms, fn) { clearTimeout(timer); S.d.end = Date.now() + ms; time
 
 function startGame() {
   setTimes(S.level ?? 1);
-  S.round = 0; bags = { finals: bags.finals }; S.actorTurn = 0; S.players.forEach(p => { p.score = 0; p.spent = false; });
+  S.round = 0; S.actorTurn = 0; S.players.forEach(p => { p.score = 0; p.spent = false; });
   const pool = shuffle([...MINI.map(m => 'm' + m.who), ...CLASSIC.filter(x => !S.solo || x !== 'mime')]);
   S.queue = Array.from({ length: S.total }, (_, i) => i % 3 === 2 ? 'expert' : pool.pop());
   if (!S.solo) {
@@ -282,7 +283,13 @@ function startPlay() {
     }
   }
   if (S.game === 'expert') {
-    d.list = [...shuffle(EXPERT[d.topic].q).slice(0, 3 - (S.level ?? 1)), ...shuffle(HARD[d.topic]).slice(0, S.level ?? 1)].map(([q, right, ...wrong]) => { const opts = shuffle([right, ...wrong]); return { q, opts, right: opts.indexOf(right) }; });
+    const take = (key, list, n) => Array.from({ length: n }, () => pull(key + d.topic, list[d.topic]));
+    const ask = ([q, right, ...wrong]) => { const opts = shuffle([right, ...wrong]); return { q, opts, right: opts.indexOf(right) }; };
+    const hard = S.level ?? 1;
+    d.list = [...take('easy', EXPERT.map(t => t.q), 3 - hard), ...take('hard', HARD, hard)].map(ask);
+    // Die Person, um deren Thema es geht, bekommt besonders schwere Fragen (Kinder: eine Stufe milder)
+    d.pro = take('pro', PRO, 3).map(ask);
+    d.kidPro = take('hard', HARD, 3).map(ask);
     d.idx = 0; d.pts = {}; d.answers = {}; d.showing = false;
     schedule(DURATION.expert, showAnswer);
     return broadcast();
@@ -361,7 +368,7 @@ function showAnswer() {
   const d = S.d;
   if (d.showing) return;
   d.showing = true;
-  for (const id in d.answers) if (d.answers[id].a === d.list[d.idx].right) d.pts[id] = (d.pts[id] || 0) + 40 + Math.round(d.answers[id].left / DURATION.expert * 20);
+  for (const id in d.answers) if (P(id) && d.answers[id].a === questionsFor(P(id), d)[d.idx].right) d.pts[id] = (d.pts[id] || 0) + 40 + Math.round(d.answers[id].left / DURATION.expert * 20);
   schedule(2500, () => {
     if (++d.idx >= d.list.length) return finish();
     d.showing = false; d.answers = {};
@@ -478,7 +485,7 @@ function view(p) {
   if (S.phase === 'bet') { v.bet = d.bets[p.id] ?? null; v.n = Object.keys(d.bets).length; }
   if (S.phase === 'play') {
     v.used = !!p.spent; v.fx = d.fx;
-    if (S.game === 'expert') { const q = d.list[d.idx]; v.step = d.idx; v.q = q.q; v.opts = q.opts; v.mine = d.answers[p.id]?.a ?? null; v.n = Object.keys(d.answers).length; v.right = d.showing ? q.right : null; }
+    if (S.game === 'expert') { const q = questionsFor(p, d)[d.idx]; v.pro = p.av === FIRST_FAMILY + d.topic; v.step = d.idx; v.q = q.q; v.opts = q.opts; v.mine = d.answers[p.id]?.a ?? null; v.n = Object.keys(d.answers).length; v.right = d.showing ? q.right : null; }
     if (S.game === 'team') { v.items = d.items[p.id] || []; v.task = d.task[p.id] || null; v.done = d.done; v.target = d.target; }
     if (S.game === 'vote') { v.step = d.idx; v.q = d.list[d.idx]; v.mine = d.answers[p.id] ?? null; v.n = Object.keys(d.answers).length; v.tally = d.showing ? tally(d.answers) : null; }
     if (S.game === 'spy') { v.step = d.step; v.spy = p.id === d.spy; v.cat = d.cat; v.word = v.spy ? null : d.word; v.order = d.order; v.mine = d.answers[p.id] ?? null; v.n = Object.keys(d.answers).length; }
@@ -706,7 +713,7 @@ function play() {
   }
   if (V.game === 'expert') {
     const shown = V.right !== null;
-    app.innerHTML = `${header()}<p class="kicker center">${esc(EXPERT[V.topic].topic)} · Frage ${V.step + 1} von 3</p><div class="card"><h2>${esc(V.q)}</h2></div>
+    app.innerHTML = `${header()}<p class="kicker center">${esc(EXPERT[V.topic].topic)} · Frage ${V.step + 1} von 3</p>${V.pro ? '<p class="center"><span class="tag t0">Dein Fachgebiet – Profi-Frage!</span></p>' : ''}<div class="card"><h2>${esc(V.q)}</h2></div>
       <div class="grid answers">${V.opts.map((o, i) => `<button data-a="${i}" class="${V.mine === i ? 'chosen' : ''} ${shown ? (i === V.right ? 'right' : 'wrong') : ''}" ${V.mine !== null || shown ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>
       <p class="note" id="info"></p>`;
     on('[data-a]', e => { beep(700); send({ t: 'answer', a: +e.dataset.a, s: V.step }); });
