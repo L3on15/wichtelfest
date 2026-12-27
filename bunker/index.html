@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Tiefgrün</title>
+<meta name="theme-color" content="#14100d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tiefgrün">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div id="title"></div>
+  <div id="stats"></div>
+</header>
+<main><canvas id="c" aria-label="Dein Bunker in 3D"></canvas></main>
+<div id="levels"><button id="up" aria-label="Ebene höher">▲</button><span id="lvl"></span><button id="down" aria-label="Ebene tiefer">▼</button></div>
+<div id="sheet" hidden></div>
+<nav id="bar"></nav>
+<div id="toasts"></div>
+<div id="fade"></div>
+<div id="start">
+  <img src="icon-512.png" alt="">
+  <h1>Tiefgrün</h1>
+  <p>Oben Asche. Unten dein Garten.</p>
+  <button id="go">Los</button>
+</div>
+<script src="three.min.js" defer></script>
+<script src="game.js" defer></script>
+<script src="art.js" defer></script>
+</body>
+</html>
