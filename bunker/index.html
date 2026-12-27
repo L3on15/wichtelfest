@@ -15,24 +15,23 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div id="title"></div>
-  <div id="stats"></div>
-</header>
 <main><canvas id="c" aria-label="Dein Bunker in 3D"></canvas></main>
-<div id="levels"><button id="up" aria-label="Ebene höher">▲</button><span id="lvl"></span><button id="down" aria-label="Ebene tiefer">▼</button></div>
+<header><div id="title"></div><div class="bar"><u id="xp"></u></div><div id="res"></div></header>
+<div id="side">
+  <button id="up" aria-label="Ebene höher">▲</button><span id="lvl"></span><button id="down" aria-label="Ebene tiefer">▼</button>
+  <button id="turn" aria-label="Ansicht drehen">⟳</button><button id="center" aria-label="Zur Mitte">◎</button>
+</div>
+<div id="tool" hidden></div>
 <div id="sheet" hidden></div>
-<nav id="bar"></nav>
+<nav id="bar"><button id="nav-build">🔨<span>Bauen</span></button><button id="nav-out">🥾<span>Draußen</span></button><button id="nav-stock">📦<span>Vorräte</span></button><button id="nav-book">📓<span>Buch</span></button></nav>
 <div id="toasts"></div>
-<div id="fade"></div>
 <div id="start">
   <img src="icon-512.png" alt="">
   <h1>Tiefgrün</h1>
-  <p>Oben Asche. Unten dein Garten.</p>
-  <button id="go">Los</button>
+  <p>Oben Asche. Unten dein Zuhause.</p>
+  <div class="bar load"><u id="load"></u></div>
+  <button id="go" disabled>Lädt …</button>
 </div>
-<script src="three.min.js" defer></script>
-<script src="game.js" defer></script>
-<script src="art.js" defer></script>
+<script src="ui.js" type="module"></script>
 </body>
 </html>
