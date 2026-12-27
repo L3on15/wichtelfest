@@ -25,13 +25,14 @@ const cyl = (p, c, r1, r2, h, x = 0, y = 0, z = 0, glow, n = 10) => mesh(p, memo
 const ball = (p, c, r, x = 0, y = 0, z = 0, glow) => mesh(p, memo('s' + r, () => new THREE.IcosahedronGeometry(r, 1)), c, x, y, z, glow);
 const rock = (p, c, r, x, y, z, glow) => mesh(p, memo('r' + r, () => new THREE.DodecahedronGeometry(r, 0)), c, x, y, z, glow);
 const group = (p, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
+const ring = (p, c, r, tube, y, glow) => { const m = mesh(p, memo(`t${r},${tube}`, () => new THREE.TorusGeometry(r, tube, 6, 28)), c, 0, y, 0, glow); m.rotation.x = Math.PI / 2; return m; };
 const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
 // Jedes Bauteil steht auf einem 1×1-Feld, Boden bei y = 0. Rückgabe: Animation.
 const MODEL = {
-  beet(g, o) { box(g, '#8d6340', .86, .2, .86, 0, .1); box(g, o.wet ? '#2b1a10' : '#6b4a2e', .74, .05, .74, 0, .21); },
-  pilz(g, o) { box(g, '#5d4636', .84, .26, .84, 0, .13); box(g, o.wet ? '#22150e' : '#4a3424', .72, .05, .72, 0, .27); for (const x of [-.3, 0, .3]) box(g, '#453228', .08, .18, .02, x, .13, .43); },
-  hydro(g, o) { box(g, '#b4713f', .86, .26, .86, 0, .13); const w = box(g, o.wet ? '#4fb3e0' : '#2e6480', .74, .04, .74, 0, .27, 0, .35); return t => { w.position.y = .265 + Math.sin(t * 2) * .012; }; },
+  beet(g, o) { cyl(g, '#8d6340', .42, .36, .2, 0, .1, 0, 0, 18); ring(g, '#6d4a2e', .41, .035, .2); cyl(g, o.wet ? '#2b1a10' : '#6b4a2e', .36, .38, .06, 0, .2, 0, 0, 18); },
+  pilz(g, o) { const l = cyl(g, '#6a4a34', .24, .28, .9, 0, .15, 0, 0, 12); l.rotation.z = Math.PI / 2; l.scale.z = 1.5; for (const x of [-.45, .45]) cyl(g, '#c09a6a', .2, .2, .02, x, .15, 0, 0, 12).rotation.z = Math.PI / 2; cyl(g, o.wet ? '#22150e' : '#4a3424', .3, .33, .08, 0, .29, 0, 0, 16).scale.x = 1.2; },
+  hydro(g, o) { cyl(g, '#b4713f', .43, .32, .26, 0, .13, 0, 0, 20); ring(g, '#d8945a', .42, .03, .26); const w = cyl(g, o.wet ? '#4fb3e0' : '#2e6480', .38, .38, .02, 0, .27, 0, .35, 20); return t => { w.position.y = .265 + Math.sin(t * 2) * .012; }; },
   schacht(g, o) { cyl(g, '#a97c46', .34, .34, .08, 0, .04); const s = cyl(g, '#d8f6ff', .2, .2, 1.4, 0, .7, 0, o.lit ? .9 : .15); s.material = memo('beam' + o.lit, () => new THREE.MeshLambertMaterial({ color: '#dff8ff', emissive: '#bfeaff', emissiveIntensity: o.lit ? .9 : .1, transparent: true, opacity: .55 })); s.castShadow = false; cyl(g, '#a97c46', .28, .28, .06, 0, 1.4); },
   lampe(g, o) { cyl(g, '#2b2520', .03, .03, .9, 0, .45); cyl(g, '#3f6b62', .08, .24, .18, 0, .95); ball(g, o.lit ? '#ffe7a0' : '#5b5546', .12, 0, .83, 0, o.lit ? 1 : 0); },
   brunnen(g) { cyl(g, '#8a847c', .38, .42, .34, 0, .17, 0, 0, 12); cyl(g, '#3f8fbf', .3, .3, .02, 0, .35, 0, .4, 12); for (const x of [-.34, .34]) box(g, '#8d6340', .08, .8, .08, x, .6); cyl(g, '#a9523a', .02, .55, .3, 0, 1.12, 0, 0, 4).rotation.y = Math.PI / 4; const b = box(g, '#9a7750', .14, .14, .14, 0, .6); return t => { b.position.y = .6 + Math.sin(t * 1.5) * .12; }; },
@@ -94,51 +95,88 @@ function icon(k) {
 
 // ---------- Welt aufbauen ----------
 const world = new THREE.Group(); scene.add(world);
-let view = 0, anims = [], picks = [], selMesh, lamps = [];
+let view = 0, anims = [], selMesh, lamps = [];
 const pos = i => [i % W - (W - 1) / 2, (i % A / W | 0) - (D - 1) / 2];
 function setView(l) {
   view = Math.max(0, Math.min(H - 1, l)); sel = -1; hero.path = []; $('sheet').hidden = true; draw();
 }
 const EARTH = { erde: '#7a5438', lehm: '#a8683e', stein: '#86827c', schrott: '#75564a', wurzel: '#66622f', wasser: '#3b6f94', relikt: '#7a5438', kupfer: '#6a4c3a', kristall: '#4c4570', kern: '#5e2c24' };
-function solid(g, c, i, seen) {
-  const tone = `hsl(${24 - view * 2}, ${Math.max(8, 28 - view * 2)}%, ${Math.max(7, 17 - view)}%)`;
-  const b = box(g, seen ? EARTH[c.k] : tone, .98, .72, .98, 0, .36);
-  if (seen) box(g, new THREE.Color(EARTH[c.k]).offsetHSL(0, 0, .07).getStyle(), .98, .05, .98, 0, .72).userData.i = i;
-  b.userData.i = i; picks.push(b);
-  if (!seen) return;
-  const spot = (n, color, r, glow) => { for (let k = 0; k < n; k++) rock(g, color, r, (hash(i * 7 + k) - .5) * .62, .72, (hash(i * 13 + k) - .5) * .62, glow).rotation.set(hash(k + i) * 3, hash(k) * 3, 0); };
-  if (c.k === 'erde') spot(3, '#8d6444', .07);
-  if (c.k === 'lehm') spot(4, '#c07a48', .11);
-  if (c.k === 'stein') spot(4, '#a8a49c', .18);
-  if (c.k === 'schrott') { spot(3, '#a4aab0', .1); box(g, '#c0713c', .6, .08, .1, 0, .76).rotation.y = hash(i) * 3; }
-  if (c.k === 'wurzel') for (let k = 0; k < 3; k++) box(g, '#b09a5c', .9, .06, .07, 0, .74, (k - 1) * .26).rotation.y = (hash(i + k) - .5);
-  if (c.k === 'wasser') { const w = cyl(g, '#6fd0f0', .36, .36, .03, 0, .77, 0, .5, 16); anims.push(t => w.scale.set(1 + Math.sin(t * 2 + i) * .06, 1, 1 + Math.cos(t * 2 + i) * .06)); }
-  if (c.k === 'relikt') { box(g, '#a87b4c', .46, .24, .34, 0, .84); box(g, '#ffd35a', .48, .05, .36, 0, .86, 0, .7); }
-  if (c.k === 'kupfer') spot(5, '#e08a4a', .13, .2);
-  if (c.k === 'kristall') for (let k = 0; k < 4; k++) { const s = cyl(g, '#b3a4ff', 0, .1, .45, (hash(i + k) - .5) * .6, .9, (hash(i * 3 + k) - .5) * .6, .6, 5); s.rotation.z = (hash(k + i) - .5) * .8; }
-  if (c.k === 'kern') { spot(3, '#ff5a22', .17, .9); }
+const noise = (x, z) => { const xi = Math.floor(x), zi = Math.floor(z), f = v => v * v * (3 - 2 * v), u = f(x - xi), v = f(z - zi), h = (a, b) => hash(a * 57 + b * 131); return (h(xi, zi) * (1 - u) + h(xi + 1, zi) * u) * (1 - v) + (h(xi, zi + 1) * (1 - u) + h(xi + 1, zi + 1) * u) * v; };
+const step = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+const groundMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+let terra;
+function terrain() {
+  const s = season(), R = 12, M = 2.6, nx = (W + M * 2) * R, nz = (D + M * 2) * R;
+  const geo = new THREE.PlaneGeometry(W + M * 2, D + M * 2, nx, nz); geo.rotateX(-Math.PI / 2);
+  // Werte je Feld; außerhalb des Bunkers ist gewachsener Boden
+  const outside = new THREE.Color(view ? '#2a1a10' : ['#6c7c40', '#a2854a', '#7c5f3c', '#bcc6d4'][s]);
+  const cells = new Map();
+  const cell = (x, z) => {
+    const k = x * 100 + z; if (cells.has(k)) return cells.get(k);
+    let v = { h: view ? 1 : 0, c: outside };
+    if (x >= 0 && z >= 0 && x < W && z < D) {
+      const i = view * A + z * W + x, c = S.g[i];
+      if (c.open) v = { h: 0, c: new THREE.Color(view ? `hsl(${S.tint}, 34%, ${[17, 22, 31, 38][light(i)]}%)` : outside) };
+      else { const seen = reachable(i); v = { h: c.k === 'wasser' && seen ? .25 : 1, c: new THREE.Color(seen ? EARTH[c.k] : '#2e1e14') }; }
+    }
+    cells.set(k, v); return v;
+  };
+  const p = geo.attributes.position, colors = [], col = new THREE.Color();
+  for (let n = 0; n < p.count; n++) {
+    const x = p.getX(n), z = p.getZ(n);
+    // leicht verzerren, damit keine geraden Kanten entstehen
+    const gx = x + (W - 1) / 2 + (noise(x * 2.1, z * 2.1) - .5) * .42, gz = z + (D - 1) / 2 + (noise(x * 2.1 + 9, z * 2.1 + 9) - .5) * .42;
+    const x0 = Math.floor(gx), z0 = Math.floor(gz), u = step(.15, .85, gx - x0), v = step(.15, .85, gz - z0);
+    const q = [[cell(x0, z0), (1 - u) * (1 - v)], [cell(x0 + 1, z0), u * (1 - v)], [cell(x0, z0 + 1), (1 - u) * v], [cell(x0 + 1, z0 + 1), u * v]];
+    let h = 0; col.setRGB(0, 0, 0);
+    for (const [c, w] of q) { h += c.h * w; col.r += c.c.r * w; col.g += c.c.g * w; col.b += c.c.b * w; }
+    const wall = step(.22, .72, h), grain = noise(x * 6, z * 6);
+    // Rand: läuft rund ins Dunkle aus
+    const edge = Math.hypot(Math.max(0, Math.abs(x) - W / 2 + 1.2), Math.max(0, Math.abs(z) - D / 2 + 1.2)) - 1.5;
+    const fade = view ? step(0, 1.6, edge + (noise(x, z) - .5) * .8) : 0;
+    p.setY(n, wall * (.5 + noise(x * 1.7, z * 1.7) * .32) + grain * .035 - .02 - fade * 2.2);
+    col.multiplyScalar((.82 + grain * .3) * (1 - fade * .85) * (1 + wall * .12));
+    colors.push(col.r, col.g, col.b);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3)); geo.computeVertexNormals();
+  terra?.dispose(); terra = geo;
+  const m = new THREE.Mesh(geo, groundMat); m.receiveShadow = m.castShadow = true; world.add(m);
+}
+// Was aus dem Boden ragt, verrät das Material
+function ore(g, c, i) {
+  const at = k => [(hash(i * 7 + k) - .5) * .55, (hash(i * 13 + k) - .5) * .55];
+  const lumps = (n, color, r, y, glow) => { for (let k = 0; k < n; k++) { const [x, z] = at(k), m = ball(g, color, r * (.6 + hash(k + i) * .7), x, y + hash(i + k * 5) * .1, z, glow); m.scale.y = .7; m.rotation.y = hash(k) * 6; } };
+  if (c.k === 'erde') lumps(2, '#8d6444', .07, .66);
+  if (c.k === 'lehm') lumps(3, '#c07a48', .13, .63);
+  if (c.k === 'stein') lumps(4, '#9d9891', .22, .66);
+  if (c.k === 'schrott') { lumps(2, '#8f959c', .1, .7); const a = cyl(g, '#c0713c', .06, .06, .6, 0, .78, 0); a.rotation.set(0, hash(i) * 3, 1.2); ring(g, '#a4aab0', .14, .045, .74).position.x = .15; }
+  if (c.k === 'wurzel') for (let k = 0; k < 3; k++) { const a = ring(g, '#b09a5c', .3, .035, .6 + k * .05); a.rotation.set(1.1 + k * .4, hash(i + k) * 3, 0); }
+  if (c.k === 'wasser') { const w = cyl(g, '#4fc0e8', .38, .38, .03, 0, .2, 0, .45, 24); ring(g, '#8a847c', .4, .07, .2); anims.push(t => w.scale.set(1 + Math.sin(t * 2 + i) * .04, 1, 1 + Math.cos(t * 2 + i) * .04)); }
+  if (c.k === 'relikt') { cyl(g, '#a87b4c', .17, .17, .44, 0, .82, 0, 0, 14).rotation.z = Math.PI / 2; ring(g, '#ffd35a', .19, .025, .82, .7).rotation.set(0, Math.PI / 2, 0); }
+  if (c.k === 'kupfer') lumps(5, '#e08a4a', .13, .68, .25);
+  if (c.k === 'kristall') for (let k = 0; k < 5; k++) { const [x, z] = at(k), a = cyl(g, '#b3a4ff', 0, .09, .5, x, .82, z, .6, 6); a.rotation.set((hash(k + i) - .5) * .9, 0, (hash(i * 3 + k) - .5) * .9); }
+  if (c.k === 'kern') lumps(3, '#ff5a22', .18, .66, .9);
 }
 function surfaceDeco() {
-  const s = season(), soil = ['#6f8a3f', '#b0904a', '#8a6a44', '#c9d2dc'][s];
-  box(world, '#4b3524', 24, 2, 22, 0, -1.08 - (view ? 99 : 0));
-  for (const [x, z, w, d] of [[0, -8, 24, 8], [0, 8, 24, 8], [-8.5, 0, 7, 8], [8.5, 0, 7, 8]]) box(world, soil, w, .1, d, x, -.05, z);
-  for (let i = 0; i < 40; i++) {
-    const a = i / 40 * Math.PI * 2, r = 9.5 + hash(i) * 2.5, x = Math.cos(a) * r, z = Math.sin(a) * r, h = .5 + hash(i + 3) * 2.4;
-    if (hash(i + 9) < .55) { const g = group(world, x, 0, z); g.rotation.y = hash(i) * 3; box(g, s === 3 ? '#8d93a3' : '#5c5566', .9, h, .9, 0, h / 2); box(g, '#474153', .4, .6, .9, -.25, h + .2); if (hash(i + 4) > .6) box(g, '#ffd98a', .14, .18, .02, .1, h * .6, .46, 1); }
-    else { const g = group(world, x * .75, 0, z * .75); cyl(g, '#3a2a20', .05, .14, 1.2, 0, .6); cyl(g, '#3a2a20', .02, .06, .7, .2, 1.1).rotation.z = -.9; cyl(g, '#3a2a20', .02, .05, .6, -.15, .9).rotation.z = 1; }
+  const s = season();
+  const disc = cyl(world, ['#6c7c40', '#a2854a', '#7c5f3c', '#bcc6d4'][s], 17, 15, 1.4, 0, -.75, 0, 0, 40); disc.castShadow = false;
+  const stone = s === 3 ? '#8d93a3' : '#665e70';
+  for (let i = 0; i < 46; i++) {
+    const a = i / 46 * Math.PI * 2 + hash(i), r = 6.6 + hash(i + 1) * 4, x = Math.cos(a) * r, z = Math.sin(a) * r, g = group(world, x, 0, z), kind = hash(i + 9);
+    if (kind < .3) { const h = 1 + hash(i + 3) * 2.2; cyl(g, stone, .34, .52, h, 0, h / 2, 0, 0, 7); cyl(g, stone, 0, .34, .5, .1, h + .2, 0, 0, 5).rotation.z = .3; g.rotation.z = (hash(i + 2) - .5) * .25; if (hash(i + 4) > .5) ball(g, '#ffd98a', .08, .32, h * .6, .2, 1); }
+    else if (kind < .6) { cyl(g, '#3a2a20', .05, .14, 1.2, 0, .6); cyl(g, '#3a2a20', .02, .06, .7, .2, 1.1).rotation.z = -.9; cyl(g, '#3a2a20', .02, .05, .6, -.15, .9).rotation.z = 1; }
+    else { const m = ball(g, stone, .2 + hash(i + 5) * .5, 0, .05, 0); m.scale.y = .6; m.rotation.y = i; }
   }
 }
 function draw() {
-  world.clear(); anims = []; picks = []; lamps.forEach(l => scene.remove(l)); lamps = [];
+  world.clear(); anims = []; lamps.forEach(l => scene.remove(l)); lamps = [];
   const water = piped(), s = season();
+  terrain();
   if (view === 0) surfaceDeco();
-  else box(world, '#1d140e', W + 1.4, .8, D + 1.4, 0, -.45);
   for (let i = view * A; i < (view + 1) * A; i++) {
     const c = S.g[i], [x, z] = pos(i), g = group(world, x, 0, z), seen = c.open || reachable(i);
-    if (!c.open) { solid(g, c, i, seen); continue; }
-    const floor = view ? `hsl(${S.tint}, 30%, ${[13, 18, 27, 33][light(i)] + ((x + z) % 2 ? 0 : 3)}%)` : ['#718045', '#a98c4e', '#83653f', '#c3ccd8'][s];
-    const f = box(g, floor, .98, .08, .98, 0, -.04); f.userData.i = i; picks.push(f);
-    if (view < H - 1 && S.g[i + A].open) { box(g, '#120c08', .5, .02, .5, .2, .01, .2); for (let k = 0; k < 3; k++) box(g, '#a87b4c', .3, .025, .04, .2, .03, .06 + k * .14); }
+    if (!c.open) { if (seen) ore(g, c, i); continue; }
+    if (view < H - 1 && S.g[i + A].open) { cyl(g, '#120c08', .24, .24, .02, .2, .02, .2, 0, 20); ring(g, '#a87b4c', .25, .03, .03).position.set(.2, .03, .2); for (let k = 0; k < 3; k++) box(g, '#a87b4c', .3, .025, .04, .2, .03, .06 + k * .14); }
     const lit = c.b === 'lampe' ? S.strom > 0 : light(i) === 3;
     if (c.b === 'rohr') {
       const wet = water.has(i), color = wet ? '#4fa8d8' : '#8a7a68';
@@ -160,7 +198,7 @@ function draw() {
   sun.color.set(view ? '#ffd9a8' : ['#fff0d0', '#ffd9a0', '#ffb27a', '#dbe8ff'][s]);
   document.body.dataset.sky = view ? 'tief' : s;
   selMesh = group(world);
-  for (const [w, d, x, z] of [[1, .07, 0, .48], [1, .07, 0, -.48], [.07, 1, .48, 0], [.07, 1, -.48, 0]]) box(selMesh, '#d8ff8a', w, .07, d, x, 0, z, 1);
+  ring(selMesh, '#d8ff8a', .46, .035, 0, 1);
   $('lvl').innerHTML = view ? `Ebene<b>${view}</b>` : 'Ober-<b>fläche</b>';
   $('up').disabled = view === 0; $('down').disabled = view === H - 1;
 }
@@ -224,10 +262,8 @@ cv.addEventListener('pointerup', e => {
   ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
   const hit = ray.intersectObjects(world.children, true)[0];
   if (!hit) return;
-  // Treffer auf ein Modell: bis zum Feld hochlaufen und dessen Bodenplatte nehmen
-  let o = hit.object; while (o.parent !== world && o.parent) o = o.parent;
-  const cell = o.children.find(c => c.userData.i !== undefined);
-  if (cell) tile(cell.userData.i);
+  const x = Math.round(hit.point.x + (W - 1) / 2), z = Math.round(hit.point.z + (D - 1) / 2);
+  if (x >= 0 && z >= 0 && x < W && z < D) tile(view * A + z * W + x);
 });
 let shown = '';
 function frame(t, dt) {
@@ -242,7 +278,7 @@ function frame(t, dt) {
   anims.forEach(f => f(t));
   moveHero(t, dt);
   selMesh.visible = sel >= 0 && (sel / A | 0) === view;
-  if (selMesh.visible) { const [x, z] = pos(sel); selMesh.position.set(x, (S.g[sel].open ? .06 : .9) + Math.sin(t * 5) * .03, z); }
+  if (selMesh.visible) { const [x, z] = pos(sel); selMesh.position.set(x, (S.g[sel].open ? .08 : .95) + Math.sin(t * 5) * .03, z); }
   const p = flakes.geometry.attributes.position;
   flakes.visible = view === 0; flakes.material.color.set(season() === 3 ? '#ffffff' : '#d9c3a8');
   if (flakes.visible) { for (let i = 0; i < p.count; i++) p.setY(i, (p.getY(i) - dt * (.4 + hash(i)) + 7) % 7); p.needsUpdate = true; }

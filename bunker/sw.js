@@ -1,5 +1,5 @@
 // Offline spielbar: erst Netz (damit Updates ankommen), sonst Zwischenspeicher.
-const C = 'tiefgruen-v2', FILES = ['./', 'index.html', 'style.css', 'game.js', 'art.js', 'three.min.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fraunces.woff2', 'nunito.woff2', 'nunito-bold.woff2'];
+const C = 'tiefgruen-v3', FILES = ['./', 'index.html', 'style.css', 'game.js', 'art.js', 'three.min.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fraunces.woff2', 'nunito.woff2', 'nunito-bold.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
