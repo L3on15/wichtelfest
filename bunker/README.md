@@ -10,6 +10,6 @@ Postapokalyptisches Bunkerspiel in 3D für eine Person: graben, bauen, anbauen, 
 | rules.js | Spielregeln |
 | view.js | 3D-Ansicht und Gesten |
 | ui.js | Menüs |
-| models/ | 3D-Modelle von KayKit (CC0, siehe models/LICENSE.txt) |
+| models.json | 3D-Modelle von KayKit (CC0, siehe models.LICENSE.txt), als GLB verpackt |
 
 Fremdcode/Schriften: three.js (MIT, siehe three.LICENSE.txt), Fraunces und Nunito (OFL).

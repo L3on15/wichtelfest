@@ -21,18 +21,23 @@ composer.addPass(new THREE.OutputPass());
 const pool = Array.from({ length: 8 }, () => { const l = new THREE.PointLight('#ffffff', 0, 9, 1.4); scene.add(l); return l; });
 
 // ---------- Modelle ----------
+window.createImageBitmap = undefined; // Texturen über <img> laden, auch unter strengen Seitenregeln
 const lib = {}, loader = new THREE.GLTFLoader();
 let hero, mixer, clips = {}, playing;
 export async function loadAll(progress) {
   const names = [...new Set([...Object.values(ITEMS).map(i => i.model).filter(Boolean), ...FLOORS.map(f => f[1]), ...WALLS.map(w => w[1])])];
-  const furniture = new Set(Object.values(ITEMS).filter(i => /^(bed_single|bed_double|couch|armchair|chair_|table_small|table_low|shelf_A|shelf_B|cabinet|lamp_|rug_|pictureframe|cactus|book)/.test(i.model)).map(i => i.model));
+  const res = await fetch('models.json');
+  if (!res.ok) throw new Error('models.json ' + res.status);
+  const packed = await res.json();
+  progress(.5);
+  const parse = n => loader.parseAsync(Uint8Array.from(atob(packed[n]), c => c.charCodeAt(0)).buffer, '');
   let done = 0;
   await Promise.all(names.map(async n => {
-    const g = await loader.loadAsync(`models/${n}.${furniture.has(n) ? 'gltf' : 'glb'}`);
+    const g = await parse(n);
     g.scene.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; });
-    lib[n] = g.scene; progress(++done / (names.length + 1));
+    lib[n] = g.scene; progress(.5 + .5 * ++done / (names.length + 1));
   }));
-  const h = await loader.loadAsync('models/hero.glb');
+  const h = await parse('hero');
   hero = h.scene; hero.scale.setScalar(.7);
   hero.traverse(o => { if (/sword|crossbow|knife|dagger|throwable/i.test(o.name)) o.visible = false; if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   mixer = new THREE.AnimationMixer(hero);

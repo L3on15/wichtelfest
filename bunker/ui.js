@@ -147,5 +147,5 @@ V.loadAll(p => { $('load').style.width = p * 100 + '%'; }).then(() => {
     if (!saved) sheet(() => '<h3>Dein Bunker</h3><p>Tippe auf das Gestein am Rand, um zu graben. Unter <b>Bauen</b> richtest du alles ein, wie du willst. Tippe auf ein Beet, um zu säen.</p><p><small>Nichts läuft in Echtzeit. Pflanzen wachsen, während du etwas tust.</small></p>');
   };
 }).catch(e => { $('go').textContent = 'Laden fehlgeschlagen'; console.error(e); });
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 window.game = { R, V, tap }; // für Tests
